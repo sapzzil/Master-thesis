@@ -88,7 +88,7 @@ const thick = { style: BorderStyle.SINGLE, size: 12, color: "000000" };
 const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
 
 // 표별 추가 설정(표 번호 기준): equal = 너비를 같게 맞출 열, wide = 남는 폭을 더 받을 열(0부터 셈)
-const TABLE_OPTS = { "3-4": { equal: [1, 2] }, "3-7": { wide: [4] }, "4-4": { keep: [9] }, "7-1": { wide: [2] } }; // keep = 늘 한 줄로 둘 열
+const TABLE_OPTS = { "3-7": { wide: [2] }, "4-4": { keep: [9] }, "7-1": { wide: [2] } }; // keep = 늘 한 줄로 둘 열
 function makeTable(lines, keepLast = false, tno = "") {
   const topt = TABLE_OPTS[tno] || {};
   const parse = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
