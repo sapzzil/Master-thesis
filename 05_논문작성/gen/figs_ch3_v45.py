@@ -28,7 +28,7 @@ def arr(a, x1, y1, x2, y2):
 
 fig, a = plt.subplots(figsize=(10, 7.2)); a.set_xlim(0, 1); a.set_ylim(0, 1); a.axis("off")
 ys = [.90, .71, .52, .33, .14]
-names = ["① 데이터", "② 예측", "③ 평가", "④ 보정", "⑤ 보정 후 평가"]
+names = ["데이터", "예측", "평가", "보정", "보정 후 평가"]
 for i, (nm, y) in enumerate(zip(names, ys)):
     a.add_patch(Rectangle((0, y - .09), 1, .18, fc="#f3f3f3" if i % 2 == 0 else "white", ec="none"))
     a.text(.07, y, nm, ha="center", va="center", fontsize=11.5, fontweight="bold")
@@ -101,7 +101,7 @@ def line_panel(ax, y, ttl, step=False):
     ax.axhline(sig, color=MID, lw=1.6, ls="--", label=f"L1: 날마다 {sig:.2f}%로 일정")
     ax.plot(t, y, color=DARK, lw=1.2, label="L5 (장기 평균은 L1과 같음)", drawstyle="steps-post" if step else "default")
     ax.set_ylim(0, max(9, y.max() * 1.1)); ax.set_xlim(0, t[-1])
-    ax.set_ylabel("그날의 변동(%)"); ax.set_title(ttl, loc="left", fontsize=11.5)
+    ax.set_ylabel("그날 수익률의\n표준편차(%)"); ax.set_title(ttl, loc="left", fontsize=11.5)
     ax.legend(loc="upper right", fontsize=9, frameon=False)
 ax = fig.add_subplot(gs[0]); line_panel(ax, cl_sig, "(가) 변동성 군집: 변동이 서서히 오르내려, 큰 기간과 작은 기간이 각각 이어진다")
 ax = fig.add_subplot(gs[1])
