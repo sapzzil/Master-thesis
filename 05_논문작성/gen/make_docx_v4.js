@@ -321,7 +321,7 @@ function processFile(file) {
       // 요약본: 여백을 자른 그림을 본문 폭에 맞추되, 세로로 긴 그림은 높이를 본문 폭의 0.62배로 제한
       // 본문: 여백을 자른 만큼 키우되, 높이는 원본 그림을 본문 폭에 맞췄을 때보다 커지지 않게 한다(쪽 나눔 유지)
       const o = pngSize(path.join(V, m[1]));
-      const wPx = PLAIN ? Math.min(fullPx, Math.round((fullPx * 0.62 * w) / h))
+      const wPx = PLAIN ? Math.min(fullPx, Math.round((fullPx * 1.25 * w) / h))
                         : Math.min(fullPx, Math.round((fullPx * (o.h / o.w) * w) / h));
       children.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: kindAt(i + 1) === "caption", spacing: { before: 120, after: 60 },
         children: [new ImageRun({ type: "png", data, transformation: { width: wPx, height: Math.round((wPx * h) / w) } })] }));
