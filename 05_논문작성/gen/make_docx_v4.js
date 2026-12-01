@@ -338,7 +338,7 @@ function processFile(file) {
       const desc = k > 0 ? full.slice(k + 2).trim() : "";
       children.push(new Paragraph({ style: isTab ? "TableCaption" : "FigureCaption", alignment: AlignmentType.CENTER, keepNext: isTab || !!desc, spacing: { before: isTab ? 200 : 0, after: desc ? 40 : isTab ? 80 : 240, line: 276 },
         children: runs(title, { size: 19 }) }));
-      if (desc) children.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: isTab, spacing: { after: isTab ? 80 : 240, line: 276 }, children: runs(desc, { size: 17 }) }));
+      if (desc) children.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, keepNext: isTab, spacing: { after: isTab ? 80 : 240, line: 276 }, children: runs(desc, { size: 17 }) }));
       i++; continue;
     }
     if (l.startsWith("주:")) {
