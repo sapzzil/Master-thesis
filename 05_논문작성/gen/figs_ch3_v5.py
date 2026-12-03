@@ -99,7 +99,7 @@ def shade(ax, mask):
         if v and not on:
             on, start = True, idx[i]
         if (not v or i == len(mask) - 1) and on:
-            ax.axvspan(start, idx[i], color=SHADE, alpha=.6, lw=0); on = False
+            ax.axvspan(start, idx[i], color="#f4c7c3", alpha=.6, lw=0); on = False
 
 
 fig, ax = plt.subplots(3, 1, figsize=(10, 8.2), sharex=True, gridspec_kw={"height_ratios": [1, 1.4, 1]})
@@ -113,7 +113,7 @@ ax[1].plot(r.index, r.values, color=DARK, lw=.8)
 ax[1].scatter(r.index[out], r[out], color=ACC, s=22, zorder=3)
 ax[1].set_ylabel("로그수익률(%)"); ax[1].set_title("(나) 로그수익률", loc="left", fontsize=11)
 ax[2].plot(vol20.index, vol20.values, color=DARK, lw=1.1)
-ax[2].set_ylabel("변동성(%)"); ax[2].set_title("(다) 최근 20일 변동성", loc="left", fontsize=11)
+ax[2].set_ylabel("변동성(%)"); ax[2].set_title("(다) 변동성(직전 20거래일)", loc="left", fontsize=11)
 fig.tight_layout(); fig.savefig(F + "fig3_3_AAPL_특성.png"); plt.close()
 print("AAPL sd %.2f, 3sd 밖 %d일(%.1f%%), 고변동성 국면 비율 %.3f" % (sd, out.sum(), out.mean() * 100, turb.mean()))
 
