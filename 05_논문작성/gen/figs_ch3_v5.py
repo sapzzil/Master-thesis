@@ -149,28 +149,36 @@ fig = plt.figure(figsize=(10, 11.5))
 gs = fig.add_gridspec(4, 1, hspace=.55)
 
 
-def line_panel(ax, y, ttl, step=False):
+def line_panel(ax, y, ttl, step=False, note=None):
     ax.axhline(sig, color=MID, lw=1.6, ls="--", label=f"L1: 날마다 {sig:.2f}%")
     ax.plot(t, y, color=DARK, lw=1.2, label="L5", drawstyle="steps-post" if step else "default")
     ax.set_ylim(0, max(9, y.max() * 1.1)); ax.set_xlim(0, t[-1])
     ax.set_ylabel("일별 표준편차(%)"); ax.set_title(ttl, loc="left", fontsize=11.5)
     ax.legend(loc="upper right", fontsize=9, frameon=False)
+    if note:
+        ax.text(.01, .95, note, transform=ax.transAxes, ha="left", va="top", fontsize=9.5, color=DARK)
+
+
+def NOTE(par):
+    return f"평균 지속 기간: 저변동성 국면 {par['dur_calm']:.1f}일, 고변동성 국면 {par['dur_turb']:.1f}일\n두 국면의 표준편차 비: {par['vol_ratio']:.2f}"
 
 
 ax = fig.add_subplot(gs[0]); line_panel(ax, cl_sig, "(가) 군집")
 ax = fig.add_subplot(gs[1])
-bins = np.linspace(-8 * sig, 8 * sig, 81)
-ax.hist(z_all, bins=bins, density=True, histtype="step", color=MID, lw=1.6, ls="--", label="L1(정규분포)")
-ax.hist(t_all, bins=bins, density=True, histtype="step", color=DARK, lw=1.4, label="L5(t분포)")
-ax.set_yscale("log"); ax.set_ylim(1e-5, 1); ax.set_xlim(-8 * sig, 8 * sig)
+from scipy import stats as _st  # noqa: E402
+nu5 = L["tail_nu"]["L5"]; sc5 = sig * np.sqrt((nu5 - 2) / nu5)
+xx = np.linspace(-12, 12, 1201)
+ax.plot(xx, _st.norm.pdf(xx, 0, sig), color=MID, lw=1.6, ls="--", label="L1(정규분포)")
+ax.plot(xx, _st.t.pdf(xx / sc5, nu5) / sc5, color=DARK, lw=1.4, label=f"L5(t분포, 자유도 {nu5:.2f})")
+ax.set_yscale("log"); ax.set_ylim(1e-5, 1); ax.set_xlim(-12, 12)
 ax.set_yticks([1, 1e-2, 1e-4]); ax.set_yticklabels(["1", "0.01", "0.0001"]); ax.minorticks_off()
 for v in (-thr, thr):
     ax.axvline(v, color=ACC, lw=.8)
 ax.set_xlabel("로그수익률(%)"); ax.set_ylabel("밀도(로그 눈금)")
 ax.set_title("(나) 두꺼운 꼬리", loc="left", fontsize=11.5)
 ax.legend(loc="upper right", fontsize=9, frameon=False)
-ax = fig.add_subplot(gs[2]); line_panel(ax, rf_sig, "(다) 국면 전환 빈도", True)
-ax = fig.add_subplot(gs[3]); line_panel(ax, rs_sig, "(라) 국면 전환 크기", True)
+ax = fig.add_subplot(gs[2]); line_panel(ax, rf_sig, "(다) 국면 전환 빈도", True, NOTE(L["regime_freq"]["L5"]))
+ax = fig.add_subplot(gs[3]); line_panel(ax, rs_sig, "(라) 국면 전환 크기", True, NOTE(L["regime_size"]["L5"]))
 ax.set_xlabel("날짜(일)")
 fig.savefig(F + "fig3_4_합성특성.png", bbox_inches="tight"); plt.close()
 print("꼬리 3sd 밖 L1 %.2f%% L5 %.2f%%; 빈도 L5 수준 %s; 크기 L5 수준 %s" % (p1, p5, np.unique(rf_sig.round(2)), np.unique(rs_sig.round(2))))
