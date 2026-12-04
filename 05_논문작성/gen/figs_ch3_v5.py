@@ -167,10 +167,7 @@ def strip_pair(cell, k, ttl, last=False, levels=("L2", "L5")):
         ax.axhline(sig, color=MID, lw=1.2, ls="--")
         ax.plot(t, y, color=DARK, lw=1.2, drawstyle="steps-post")
         ax.set_ylim(0, 6.6); ax.set_yticks([0, 2, 4, 6]); ax.set_xlim(0, t[-1])
-        lo, hi = y.min(), y.max()
-        txt = (f"{lv}   평균 지속 기간 {par['dur_calm']:.1f}일 / {par['dur_turb']:.1f}일 (저변동성 / 고변동성)" if k == "regime_freq"
-               else f"{lv}   일별 표준편차 {lo:.2f}% / {hi:.2f}% (저변동성 / 고변동성)")
-        ax.text(.01, .93, txt, transform=ax.transAxes, ha="left", va="top", fontsize=9.5, color=DARK,
+        ax.text(.01, .93, lv, transform=ax.transAxes, ha="left", va="top", fontsize=10, color=DARK,
                 bbox=dict(fc="white", ec="none", pad=1))
         if r == 0:
             ax.set_title(ttl, loc="left", fontsize=11.5); ax.tick_params(labelbottom=False)
