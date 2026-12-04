@@ -159,9 +159,9 @@ def line_panel(ax, y, ttl, step=False):
     ax.legend(loc="upper right", fontsize=9, frameon=False)
 
 
-def strip_pair(cell, k, ttl, last=False):
+def strip_pair(cell, k, ttl, last=False, levels=("L2", "L5")):
     sub = cell.subgridspec(2, 1, hspace=.12)
-    for r, lv in enumerate(("L2", "L5")):
+    for r, lv in enumerate(levels):
         ax = fig.add_subplot(sub[r])
         par = L[k][lv]; y = regime_sigma(par, dd0)
         ax.axhline(sig, color=MID, lw=1.2, ls="--")
@@ -193,7 +193,7 @@ for v in (-thr, thr):
 ax.set_xlabel("로그수익률(%)"); ax.set_ylabel("밀도(로그 눈금)")
 ax.set_title("(나) 두꺼운 꼬리", loc="left", fontsize=11.5)
 ax.legend(loc="upper right", fontsize=9, frameon=False)
-strip_pair(gs[2], "regime_freq", "(다) 국면 전환 빈도: 두 국면의 표준편차는 같고 지속 기간만 다르다")
+strip_pair(gs[2], "regime_freq", "(다) 국면 전환 빈도: 두 국면의 표준편차는 같고 지속 기간만 다르다", levels=("L4", "L5"))
 strip_pair(gs[3], "regime_size", "(라) 국면 전환 크기: 지속 기간은 같고 두 국면의 표준편차만 다르다", last=True)
 fig.savefig(F + "fig3_4_합성특성.png", bbox_inches="tight"); plt.close()
 print("꼬리 3sd 밖 L1 %.2f%% L5 %.2f%%; 빈도 L5 수준 %s; 크기 L5 수준 %s" % (p1, p5, np.unique(rf_sig.round(2)), np.unique(rs_sig.round(2))))
