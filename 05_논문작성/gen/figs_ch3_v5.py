@@ -44,7 +44,7 @@ box(a, XB, ys[0], W, H, "미국과 한국의 대형주 10종목", "2017년 1월 
 box(a, (XA + XB) / 2, ys[1], XB - XA + W, H, "다음 날 로그수익률의 80% 예측구간",
     "TSFM 4종 × 입력 조건 4개 = 실험 조건 16개, 기준 모형 RW와 GARCH-t")
 box(a, XA, ys[2], W, H, "캘리브레이션 오차", "L1과 특성별 강도 단계 (RQ1, RQ2)")
-box(a, XB, ys[2], W, H, "캘리브레이션 오차, 분위수 손실", "RW와 비교 (RQ1, RQ2)")
+box(a, XB, ys[2], W, H, "캘리브레이션 오차, 분위수 손실", "RW와 비교 (RQ1), L1과 비교 (RQ2)")
 box(a, (XA + XB) / 2, ys[3], XB - XA + W, H, "같은 예측구간에 적응형 콘포멀 예측 적용",
     "제로샷 예측은 그대로 두고 구간의 양 끝만 조정")
 box(a, (XA + XB) / 2, ys[4], XB - XA + W, H, "보정 후 캘리브레이션 오차와 구간 폭", "RQ3")
@@ -173,7 +173,7 @@ def strip_pair(cell, k, ttl, last=False, levels=("L2", "L5")):
             ax.set_title(ttl, loc="left", fontsize=11.5); ax.tick_params(labelbottom=False)
         elif last:
             ax.set_xlabel("날짜(일)")
-        ax.set_ylabel("(%)", fontsize=9)
+        ax.set_ylabel("일별 표준편차(%)", fontsize=8)
 
 
 ax = fig.add_subplot(gs[0]); line_panel(ax, cl_sig, "(가) 군집")
