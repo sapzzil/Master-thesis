@@ -18,9 +18,13 @@ const ORDER = [
   "13_ABSTRACT.md",
 ];
 // 일반 모드: node make_docx.js  → 통합본. 요약본 등: node make_docx.js --plain 출력.docx 입력.md
+// 원고 v5 통합본: node gen/make_docx_v4.js --v5 출력.docx (먼저 python3 gen/cite.py로 원고_v5/_build를 만들고 00·01·10을 복사)
+const ORDER_V5 = ["00_표지.md", "01_국문요지.md", "02_제1장_서론.md", "03_제2장_이론적배경.md", "04_제3장_연구설계.md", "05_제4장_캘리브레이션_평가.md",
+  "06_제5장_요인분석.md", "07_제6장_사후보정.md", "08_제7장_결론.md", "09_참고문헌.md", "10_ABSTRACT.md"];
+const V5 = process.argv[2] === "--v5";
 const PLAIN = process.argv[2] === "--plain";
-const OUT = path.join(V, PLAIN ? process.argv[3] : process.argv[2] || "석사학위논문_초고_김승민.docx");
-const FILES = PLAIN ? process.argv.slice(4) : ORDER;
+const OUT = path.join(V, PLAIN || V5 ? process.argv[3] : process.argv[2] || "석사학위논문_초고_김승민.docx");
+const FILES = PLAIN ? process.argv.slice(4) : V5 ? ORDER_V5 : ORDER;
 
 // 단위: DXA(1/20pt). 한양대 인공지능융합대학원 작성방법 'MS 워드 기준': A4, 여백 위아래 40mm·좌우 35mm, 머리말·꼬리말 15mm
 const MM = 56.7;
@@ -249,9 +253,11 @@ function addTitlePage(lines) {
 }
 
 function processFile(file) {
-  const text = fs.readFileSync(path.join(V, PLAIN ? file : path.join("원고_v4", "원고", file)), "utf8").replace(/\r/g, "");
+  const text = fs.readFileSync(path.join(V, PLAIN ? file : V5 ? path.join("원고_v5", "_build", file) : path.join("원고_v4", "원고", file)), "utf8").replace(/\r/g, "");
   let lines = text.split("\n");
-  if (!PLAIN && file.startsWith("01_")) {
+  if (V5 && file.startsWith("00_")) { addTitlePage(lines); children = frontKids; return; }
+  if (V5 && file.startsWith("01_")) children = frontKids;
+  else if (!PLAIN && file.startsWith("01_")) {
     // 표지(첫 '---' 전까지) → 차례(md의 '# 차례' 목록은 건너뜀, 필드로 생성) → '# 국문요지'는 앞부분 구역
     const d = lines.findIndex((l) => l.trim() === "---");
     addTitlePage(lines.slice(0, d));
@@ -259,7 +265,7 @@ function processFile(file) {
     children = frontKids;
   } else if (!PLAIN && children !== bodyKids && !file.startsWith("01_")) children = bodyKids;
   const isRef = file.startsWith("09_");
-  const isAbs = file.startsWith("13_");
+  const isAbs = file.startsWith("13_") || (V5 && file.startsWith("10_"));
   // 국문요지·ABSTRACT는 각 2쪽 이내 규정 → 문단 뒤 간격을 줄여 한 쪽 안에 여유 있게
   const compact = !PLAIN && (file.startsWith("01_") || isAbs);
   let lastTab = "";
@@ -414,7 +420,7 @@ FILES.forEach(processFile);
 
 const doc = new Document({
   creator: "김승민", lastModifiedBy: "김승민",
-  title: PLAIN ? "석사학위논문 초고 요약" : "사전학습 시계열 모델의 금융 수익률 예측구간: 오차의 출처와 재학습 없는 사후보정",
+  title: PLAIN ? "석사학위논문 초고 요약" : "사전학습 시계열 모델의 금융 수익률 예측구간: 캘리브레이션 오차의 원인 진단과 적응형 콘포멀 예측",
   features: { updateFields: !PLAIN },
   styles: {
     default: { document: { run: { font: FONT, size: BODY_PT * 2, language: LANG }, paragraph: { wordWrap: true, widowControl: true } } }, // 줄바꿈 단위 속성. 라이브러리는 0(단어 중간 끊기 허용)만 쓰므로 gen/postfix.py가 1(어절 단위)로 바꿈
