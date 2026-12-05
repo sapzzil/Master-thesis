@@ -1,0 +1,20 @@
+# ABSTRACT
+
+### Prediction Intervals of Pretrained Time Series Foundation Models for Financial Returns: Diagnosing Calibration Error and Adaptive Conformal Prediction
+
+> Kim, Seungmin
+> Dept. of Artificial Intelligence Convergence
+> Graduate School of Applied Artificial Intelligence
+> Hanyang University
+
+A time series foundation model (TSFM) is a model pretrained on large collections of time series that forecasts new data zero-shot, without retraining. Because a TSFM outputs the probability distribution of the next value as quantiles, it directly yields prediction intervals, and financial institutions use such intervals as risk limits or Value at Risk (VaR). For this use, the actual values must fall inside an 80% prediction interval on 80% of the days over a period. This thesis calls the difference between that share and 80% the calibration error. Previous studies that applied TSFMs to financial returns compared point forecast accuracy and did not examine the calibration error of prediction intervals.
+
+This thesis examines whether the actual values fall inside the 80% prediction intervals of TSFMs with 80% probability, whether the calibration error is driven by financial features or by the model and its input setting, and whether correction reduces the calibration error and narrows the intervals.
+
+The same procedure was applied to synthetic data containing one financial feature at a time (volatility clustering, heavy tails, or regime switching) and to ten large-cap stocks from the United States and Korea (2017–2026). The strength of each feature was set from values measured on the log returns of the ten stocks, giving 17 synthetic scenarios. Four TSFMs (Chronos-T5, Chronos-2, TimesFM, and Moirai) were combined with two input lengths (21 and 252 days) and two input forms (log returns and prices), giving 16 experimental conditions, each producing an 80% prediction interval for the next day's log return. As a benchmark, assuming that prices follow a random walk, a normal distribution built from the mean and standard deviation of the log returns in the input window (RW) was used. For correction, adaptive conformal inference, which adjusts only the interval every day without retraining the model, was applied. A calibration error within 2 percentage points was treated as acceptable.
+
+First, on synthetic data without financial features and on real stocks alike, 8 of the 16 TSFM conditions had calibration errors beyond the acceptable range. On real stocks, the accuracy of the whole predictive distribution was lower than that of RW in 12 of the 16 conditions, and the difference was within the acceptable range in the remaining four. Second, adding a financial feature at its strongest level did not make the actual values fall inside the intervals less often; heavy tails and frequent regime switching instead made them fall inside more often. The calibration errors on real stocks differed from those on feature-free synthetic data by 1.1 percentage points on average, and the experimental condition explained more than 90% of the variation in the errors. Third, after correction with adaptive conformal inference, the calibration error fell within the acceptable range in every case on both synthetic and real data. However, the intervals generally became wider, by 5% to 48% relative to the intervals of an oracle model that knows the data-generating distribution of the synthetic data.
+
+In these experiments, the main source of the calibration error of TSFM prediction intervals was the model and its input setting rather than financial features. TSFM prediction intervals should therefore be checked before use. Adaptive conformal inference brings the calibration error within the acceptable range without retraining, at the cost of wider intervals. Because the accuracy of the whole predictive distribution was not higher than that of RW, TSFM prediction intervals for financial returns should be used together with correction and checked against a simple benchmark.
+
+Keywords: time series foundation model, prediction interval, calibration error, adaptive conformal inference, synthetic data, financial returns
