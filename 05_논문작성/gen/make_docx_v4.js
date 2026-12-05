@@ -8,6 +8,7 @@ const {
   WidthType, BorderStyle, ShadingType, ImageRun, TableOfContents, Footer, PageNumber, LevelFormat,
   VerticalAlign, TableLayoutType, HeightRule, Tab, TabStopType,
 } = require("docx");
+const { ommlComponent } = require("./omml");
 
 const V = path.resolve(__dirname, "..");
 const ORDER = [
@@ -299,10 +300,10 @@ function processFile(file) {
     }
     if ((m = l.match(/^\$\$\s*(.+?)\s*\$\$\s*(\(\d+\.\d+\))?\s*$/))) {
       // 수식 줄: 가운데 정렬, 수식 번호는 오른쪽 끝
-      const kids = [new TextRun({ children: [new Tab()], font: FONT }), ...subRuns(m[1], { font: FONT, language: LANG, size: BODY_PT * 2 })];
+      const kids = [new TextRun({ children: [new Tab()], font: FONT }), ommlComponent(m[1], { eastAsia: FONT.eastAsia, size: BODY_PT * 2 })];
       if (m[2]) kids.push(new TextRun({ children: [new Tab(), m[2]], font: FONT, size: BODY_PT * 2 }));
       children.push(new Paragraph({ tabStops: [{ type: TabStopType.CENTER, position: Math.round(TEXT_W / 2) }, { type: TabStopType.RIGHT, position: TEXT_W }],
-        spacing: { before: 120, after: 120, line: 300 }, keepLines: true, children: kids }));
+        spacing: { before: 160, after: 160, line: 240, lineRule: "auto" }, keepLines: true, children: kids }));
       i++; continue;
     }
     if (l.startsWith("|")) {
