@@ -12,11 +12,12 @@ function parse(s) {
     const out = [];
     while (i < s.length && !(stop && s[i] === stop)) {
       const c = s[i];
-      if (s.startsWith("cases{", i)) {
-        i += 6; let d = 1, j = i;
+      if (s.startsWith("cases{", i) || s.startsWith("rows{", i)) {
+        const kind = s.startsWith("rows{", i) ? "rows" : "cases";
+        i += kind.length + 1; let d = 1, j = i;
         while (j < s.length && d) { if (s[j] === "{") d++; else if (s[j] === "}") d--; j++; }
         const body = s.slice(i, j - 1); i = j;
-        out.push({ t: "cases", rows: body.split(";;").map((r) => parse(r.trim())) });
+        out.push({ t: kind, rows: body.split(";;").map((r) => parse(r.trim())) });
       } else if (c === "√" && s[i + 1] === "(") { i += 2; const k = seq(")"); i++; out.push({ t: "rad", kids: k }); }
       else if (c === "(") { i++; const k = seq(")"); i++; out.push({ t: "grp", kids: k }); }
       else if (c === "_" || c === "^") {
@@ -62,8 +63,11 @@ function run(text, plain, rpr) {
 }
 
 function emit(nodes, rpr) {
-  return nodes.map((n) => {
+  const ko = (n) => n && n.t === "id" && /[가-힣]/.test(n.v);
+  return nodes.map((n, k) => {
     let x;
+    // 한 칸 띄어쓰기는 한글 낱말 사이에만 남긴다. 수식은 Word가 연산자 둘레 간격을 스스로 넣는다.
+    if (n.t === "sp" && n.n < 2 && !(ko(nodes[k - 1]) && ko(nodes[k + 1]))) return "";
     if (n.t === "id") {
       const plain = /[가-힣]/.test(n.v) || (/^[A-Za-z]{3,}$/.test(n.v) || /^(ln|log|exp)$/.test(n.v)) ? "word" : /^[0-9.%]+$/.test(n.v);
       x = run(n.v, plain, rpr);
@@ -73,6 +77,7 @@ function emit(nodes, rpr) {
     else if (n.t === "fn") x = emit([n.name], rpr) + `<m:d><m:e>${emit(n.grp.kids, rpr)}</m:e></m:d>`;
     else if (n.t === "rad") x = `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${emit(n.kids, rpr)}</m:e></m:rad>`;
     else if (n.t === "frac") x = `<m:f><m:num>${emit(n.num, rpr)}</m:num><m:den>${emit(n.den, rpr)}</m:den></m:f>`;
+    else if (n.t === "rows") x = `<m:eqArr>${n.rows.map((r) => `<m:e>${emit(r, rpr)}</m:e>`).join("")}</m:eqArr>`;
     else if (n.t === "cases") x = `<m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val=""/></m:dPr><m:e><m:eqArr>${n.rows.map((r) => `<m:e>${emit(r, rpr)}</m:e>`).join("")}</m:eqArr></m:e></m:d>`;
     else x = "";
     if (n.sub && n.sup && n.t !== "fn") return `<m:sSubSup><m:e>${x}</m:e><m:sub>${emit(n.sub, rpr)}</m:sub><m:sup>${emit(n.sup, rpr)}</m:sup></m:sSubSup>`;
@@ -87,8 +92,29 @@ function ommlXml(linear, { font = "Cambria Math", eastAsia = "바탕", size = 22
   return `<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${emit(parse(linear), rpr)}</m:oMath>`;
 }
 
+// 직접 만든 XML 문자열을 docx 구성 요소로 바꾼다. docx의 fromXmlString은 공백만 있는 글자를 지우므로
+// (식 안의 띄어쓰기가 사라짐) 간단한 변환기를 따로 둔다. 입력은 이 파일이 만든 XML뿐이다.
+function toComponent(xml) {
+  const unesc = (t) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const attrsOf = (s) => { const o = {}; s.replace(/([\w:]+)="([^"]*)"/g, (_, k, v) => (o[k] = unesc(v))); return o; };
+  const re = /<(\/?)([\w:]+)((?:\s+[\w:]+="[^"]*")*)\s*(\/?)>|([^<]+)/g;
+  const stack = [{ kids: [] }];
+  let m;
+  while ((m = re.exec(xml))) {
+    if (m[5] !== undefined) { stack[stack.length - 1].kids.push(unesc(m[5])); continue; }
+    const [, close, name, attrs, self] = m;
+    if (close) { const n = stack.pop(); stack[stack.length - 1].kids.push(n.comp); continue; }
+    const comp = new ImportedXmlComponent(name, Object.keys(attrsOf(attrs)).length ? attrsOf(attrs) : undefined);
+    if (self) stack[stack.length - 1].kids.push(comp);
+    else stack.push({ comp, kids: [] });
+    // 자식은 닫을 때가 아니라 바로 넣기 위해 kids 배열 대신 comp.push 사용
+    if (!self) { const top = stack[stack.length - 1]; top.kids = { push: (k) => comp.push(k) }; }
+  }
+  return stack[0].kids[0];
+}
+
 function ommlComponent(linear, opt) {
-  return ImportedXmlComponent.fromXmlString(ommlXml(linear, opt)).root[0];
+  return toComponent(ommlXml(linear, opt));
 }
 
 module.exports = { parse, ommlXml, ommlComponent };
