@@ -26,7 +26,6 @@ REFS = {
  "bollerslev1986": "T. Bollerslev, \"Generalized autoregressive conditional heteroskedasticity,\" Journal of Econometrics, vol. 31, no. 3, pp. 307–327, 1986.",
  "bollerslev1987": "T. Bollerslev, \"A conditionally heteroskedastic time series model for speculative prices and rates of return,\" The Review of Economics and Statistics, vol. 69, no. 3, pp. 542–547, 1987.",
  "hamilton1989": "J. D. Hamilton, \"A new approach to the economic analysis of nonstationary time series and the business cycle,\" Econometrica, vol. 57, no. 2, pp. 357–384, 1989.",
- "bommasani2021": "R. Bommasani, D. A. Hudson, E. Adeli, R. Altman, S. Arora, S. von Arx, et al., \"On the opportunities and risks of foundation models,\" arXiv:2108.07258, 2021.",
  "gneiting2007": "T. Gneiting, F. Balabdaoui, and A. E. Raftery, \"Probabilistic forecasts, calibration and sharpness,\" Journal of the Royal Statistical Society: Series B, vol. 69, no. 2, pp. 243–268, 2007.",
  "koenker1978": "R. Koenker and G. Bassett, \"Regression quantiles,\" Econometrica, vol. 46, no. 1, pp. 33–50, 1978.",
  "adler2026": "C. Adler, Y. Chang, S. Abdi, F. Draxler, and P. Smyth, \"Beyond accuracy: Are time series foundation models well-calibrated?,\" in Proc. Int. Conf. Learning Representations (ICLR), 2026. arXiv:2510.16060.",
