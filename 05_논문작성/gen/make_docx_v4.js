@@ -299,6 +299,21 @@ function processFile(file) {
       i++; continue;
     }
     if ((m = l.match(/^\$\$\s*(.+?)\s*\$\$\s*(\(\d+\.\d+\))?\s*$/))) {
+      // 여러 줄 수식(rows{…}): 테두리 없는 표 한 줄에 수식은 가운데, 번호는 오른쪽 세로 가운데에 둔다.
+      // 문단에 탭으로 번호를 붙이면 Word가 여러 줄 수식 뒤의 번호를 다음 줄로 내린다.
+      if (m[1].startsWith("rows{")) {
+        const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+        const borders = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
+        const side = Math.round(TEXT_W * 0.12), mid = TEXT_W - 2 * side;
+        const cell = (w, kids, align) => new TableCell({ width: { size: w, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, borders, margins: { top: 80, bottom: 80, left: 0, right: 0 },
+          children: [new Paragraph({ alignment: align, spacing: { before: 0, after: 0, line: 240, lineRule: "auto" }, children: kids })] });
+        children.push(new Table({ width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: [side, mid, side], borders, layout: TableLayoutType.FIXED,
+          rows: [new TableRow({ cantSplit: true, children: [cell(side, [], AlignmentType.LEFT),
+            cell(mid, [ommlComponent(m[1], { eastAsia: FONT.eastAsia, size: BODY_PT * 2 })], AlignmentType.CENTER),
+            cell(side, m[2] ? [new TextRun({ text: m[2], font: FONT, size: BODY_PT * 2 })] : [], AlignmentType.RIGHT)] })] }));
+        children.push(new Paragraph({ spacing: { before: 0, after: 0, line: 160, lineRule: "exact" }, children: [] }));
+        i++; continue;
+      }
       // 수식 줄: 가운데 정렬, 수식 번호는 오른쪽 끝
       const kids = [new TextRun({ children: [new Tab()], font: FONT }), ommlComponent(m[1], { eastAsia: FONT.eastAsia, size: BODY_PT * 2 })];
       if (m[2]) kids.push(new TextRun({ children: [new Tab(), m[2]], font: FONT, size: BODY_PT * 2 }));
