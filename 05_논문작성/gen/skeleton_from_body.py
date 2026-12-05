@@ -1,9 +1,10 @@
-"""본문(원고_v5)에서 뼈대의 3단계(4~7장)와 4단계(1~7장) 표를 다시 만든다. 역할은 자동 표시."""
+import subprocess, sys; subprocess.run([sys.executable, "gen/cite.py"], check=True)
+"""본문(원고_v5, 인용 번호를 매긴 _build)에서 뼈대의 3단계(4~7장)와 4단계(1~7장) 표를 다시 만든다. 역할은 자동 표시."""
 import re, sys
 SK = "논문_뼈대.md"
 files = ["04_제3장_연구설계.md", "05_제4장_캘리브레이션_평가.md", "06_제5장_요인분석.md", "07_제6장_사후보정.md", "08_제7장_결론.md"]
 def parse(p):
-    L = open("원고_v5/" + p, encoding="utf-8").read().split("\n"); title = L[0][2:]; secs = []; cur = None
+    L = open("원고_v5/_build/" + p, encoding="utf-8").read().split("\n"); title = L[0][2:]; secs = []; cur = None
     for l in L[1:]:
         if l.startswith("## "): cur = [l[3:], []]; secs.append(cur); continue
         if l.startswith("### "): cur = [l[4:], []]; secs.append(cur); continue
@@ -52,7 +53,7 @@ i3 = sk.index(H47); j3 = sk.index("\n## 4단계.")
 s3 = [H47, ""]
 for f in files[1:]: s3 += tables(f, 3)
 sk = sk[:i3] + "\n".join(s3) + "\n" + sk[j3:]
-b4 = sk.index("## 4단계."); H1 = "### 1장 서론 (본문에서 정리, 역할은 자동 표시)"; H2 = "### 2장 이론적 배경과 관련 연구 (본문에서 정리, 역할은 자동 표시)"
+b4 = sk.index("## 4단계."); H1 = "### 1장 서론 (본문에서 정리, 역할은 자동 표시)"; H2 = "### 2장 이론적 배경 (본문에서 정리, 역할은 자동 표시)"
 i4 = sk.index("### 1장 서론", b4)
 s4 = [H1, ""] + tables("02_제1장_서론.md", 4)[2:] + ["", H2, ""] + tables("03_제2장_이론적배경.md", 4)[2:] + ["", "### 3장 연구 설계 (본문에서 정리, 역할은 자동 표시)", ""] + tables(files[0], 4)[2:] + ["", H47, ""]
 for f in files[1:]: s4 += tables(f, 4)
