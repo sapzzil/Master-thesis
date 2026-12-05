@@ -411,7 +411,7 @@ function processFile(file) {
     // 문단: 뒤에 목록·표·그림이 오거나 ':'로 끝나는 도입 문장이면 다음 덩어리와 같은 쪽에 둠
     // 주제어·Keywords 줄은 바로 앞 문단과 같은 쪽에
     const nextLine = (lines.slice(i + 1).find((x) => x.trim()) || "").trim();
-    children.push(bodyPara(l.trim(), { compact, keepNext: attach(kindAt(i + 1)) || /[:：]$/.test(l.trim()) || (compact && /^(주제어|Keywords)/.test(nextLine)) }));
+    children.push(bodyPara(l.trim(), { compact, keepNext: (V5 ? ["list", "table"].includes(kindAt(i + 1)) : attach(kindAt(i + 1))) || /[:：]$/.test(l.trim()) || (compact && /^(주제어|Keywords)/.test(nextLine)) }));
     i++;
   }
 }
