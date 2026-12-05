@@ -326,14 +326,14 @@ S.save(fig, "fig5_1_L1과_실제.png")
 # ---------------- 그림 5-2 이원 분산분석 ----------------
 b5 = pd.read_csv(P / "b5_variance_share.csv")
 fig, ax = plt.subplots(figsize=(S.W, 2.3))
-cols = ["#4d4d4d", "#bdbdbd", "#f7f7f7"]; names = ["실험 조건", "시나리오(실제 주식은 종목)", "나머지"]
+cols = [S.ACC2, "#a9bfe3", "#f2f2f2"]; names = ["실험 조건", "시나리오(실제 주식은 종목)", "나머지"]
 labels = ["합성 데이터", "합성 데이터\n(TimesFM 가격 252일 제외)", "실제 주식", "실제 주식\n(TimesFM 가격 252일 제외)"]
 rows = list(b5.itertuples())
 for i, r_ in enumerate(rows):
     y = len(rows) - 1 - i; left = 0
     for j, (x, c) in enumerate(zip([r_.share_cond, r_.share_other, r_.share_rest], cols)):
         ax.barh(y, x, left=left, color=c, height=.55, edgecolor="#666", lw=.5)
-        if x > 5:
+        if x > 7:
             ax.text(left + x / 2, y, f"{x:.1f}%", ha="center", va="center", fontsize=S.FS_SMALL, color="white" if j == 0 else S.INK)
         left += x
 ax.set_yticks(range(len(rows)), labels[::-1]); ax.set_xlim(0, 100); ax.set_xlabel("캘리브레이션 오차의 변동 가운데 설명하는 비율(%)")
