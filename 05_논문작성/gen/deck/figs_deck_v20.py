@@ -11,20 +11,21 @@ from scipy.stats import norm
 import figstyle as S
 S.apply(); S.OUT = pathlib.Path("발표/v20/figs")
 
-# 1) 분포와 80% 예측구간
-fig, ax = plt.subplots(figsize=(3.0, 3.3))
-y = np.linspace(-3, 3, 300); d = norm.pdf(y) / norm.pdf(0) * 5
-ax.fill_betweenx(y, 0, d, color="#e6e6e6", lw=0)
+# 1) 분포와 80% 예측구간(가로: 값, 세로: 밀도)
+fig, ax = plt.subplots(figsize=(3.6, 2.5))
+x = np.linspace(-3, 3, 300); d = norm.pdf(x)
+ax.fill_between(x, 0, d, color="#e6e6e6", lw=0)
+ax.plot(x, d, color=S.MID, lw=0.8)
 for q in np.arange(1, 10) / 10:
-    yq = norm.ppf(q); hl = q in (0.1, 0.9)
-    ax.plot([0, norm.pdf(yq) / norm.pdf(0) * 5], [yq, yq], color=S.ACC2 if hl else S.MID, lw=1.6 if hl else 0.6)
+    xq = norm.ppf(q); hl = q in (0.1, 0.9)
+    ax.plot([xq, xq], [0, norm.pdf(xq)], color=S.ACC2 if hl else S.MID, lw=1.6 if hl else 0.6)
 lo, hi = norm.ppf(.1), norm.ppf(.9)
-ax.annotate("", xy=(6.0, lo), xytext=(6.0, hi), arrowprops=dict(arrowstyle="<->", color=S.ACC2, lw=1.4))
-ax.text(6.4, 0, "80%\n예측구간", ha="left", va="center", color=S.ACC2, fontsize=S.FS, fontweight="bold")
-ax.text(-0.3, hi, "0.9 분위수", ha="right", va="center", color=S.ACC2, fontsize=S.FS_SMALL)
-ax.text(-0.3, lo, "0.1 분위수", ha="right", va="center", color=S.ACC2, fontsize=S.FS_SMALL)
+ax.annotate("", xy=(lo, -0.06), xytext=(hi, -0.06), arrowprops=dict(arrowstyle="<->", color=S.ACC2, lw=1.4))
+ax.text(0, -0.12, "80% 예측구간", ha="center", va="top", color=S.ACC2, fontsize=S.FS, fontweight="bold")
+ax.text(lo, norm.pdf(lo) + 0.02, "0.1\n분위수", ha="center", va="bottom", color=S.ACC2, fontsize=S.FS_SMALL)
+ax.text(hi, norm.pdf(hi) + 0.02, "0.9\n분위수", ha="center", va="bottom", color=S.ACC2, fontsize=S.FS_SMALL)
 ax.set_title("TSFM의 출력: 다음 날 값의 분위수 9개", loc="center", fontsize=S.FS)
-ax.set_xlim(-3.2, 9.5); ax.set_ylim(-3.1, 3.1); ax.axis("off")
+ax.set_xlim(-3.1, 3.1); ax.set_ylim(-0.24, 0.45); ax.axis("off")
 S.save(fig, "s_tsfm_분포.png")
 
 # 2) 캘리브레이션 오차: 20일 중 14일 들어감(예시)
