@@ -30,7 +30,6 @@ REFS = {
  "koenker1978": "R. Koenker and G. Bassett, \"Regression quantiles,\" Econometrica, vol. 46, no. 1, pp. 33–50, 1978.",
  "adler2026": "C. Adler, Y. Chang, S. Abdi, F. Draxler, and P. Smyth, \"Beyond accuracy: Are time series foundation models well-calibrated?,\" in Proc. Int. Conf. Learning Representations (ICLR), 2026. arXiv:2510.16060.",
  "decker2026": "T. Decker and V. Tresp, \"Evaluating uncertainty calibration in probabilistic time series foundation models,\" in Advances in Neural Information Processing Systems, 2026. arXiv:2611.03592.",
- "kupiec1995": "P. H. Kupiec, \"Techniques for verifying the accuracy of risk measurement models,\" The Journal of Derivatives, vol. 3, no. 2, pp. 73–84, 1995.",
  "vovk2005": "V. Vovk, A. Gammerman, and G. Shafer, Algorithmic learning in a random world. Springer, 2005.",
  "wilcoxon1945": "F. Wilcoxon, \"Individual comparisons by ranking methods,\" Biometrics Bulletin, vol. 1, no. 6, pp. 80–83, 1945.",
  "friedman1937": "M. Friedman, \"The use of ranks to avoid the assumption of normality implicit in the analysis of variance,\" Journal of the American Statistical Association, vol. 32, no. 200, pp. 675–701, 1937.",
