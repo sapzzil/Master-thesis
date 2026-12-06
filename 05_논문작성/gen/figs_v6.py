@@ -341,25 +341,27 @@ ax.tick_params(axis="y", length=0)
 ax.legend(handles=[Patch(fc=c, ec="#666", lw=.5) for c in cols], labels=names, ncol=3, loc="lower center", bbox_to_anchor=(.4, 1.0))
 S.save(fig, "fig5_2_ANOVA.png")
 
-# ---------------- 그림 6-1 보정 전후 ----------------
+# ---------------- 그림 6-1 보정 전후 (304차: 두 패널 모두 빈 점=보정 전, 찬 점=보정 후) ----------------
 fig, axs = plt.subplots(1, 2, figsize=(S.W, 4.3), sharey=True)
-for ax, ttl in zip(axs, ["(가) 합성 데이터", "(나) 실제 10종목"]):
+for ax, ttl in zip(axs, ["(가) 합성 데이터(L1)", "(나) 실제 10종목"]):
     cond_axes(ax, ROWS); ax.set_title(ttl)
 for i, (m, L_, k) in enumerate(ROWS):
     y = len(ROWS) - 1 - i
-    g = syn[(syn.model == m) & (syn.L == L_) & (syn.input == k)].e
-    c = cal[(cal.model == m) & (cal.L == L_) & (cal.input == k)].ce
-    axs[0].plot([g.min(), g.max()], [y + .17, y + .17], color=S.MID, lw=2.4, solid_capstyle="butt")
-    axs[0].plot([c.min(), c.max()], [y - .17, y - .17], color=S.INK, lw=2.4, solid_capstyle="butt")
+    g = syn[(syn.model == m) & (syn.L == L_) & (syn.input == k)].set_index("scenario").e
+    c = cal[(cal.model == m) & (cal.L == L_) & (cal.input == k)].set_index("scenario").ce
+    axs[0].plot([g.min(), g.max()], [y, y], color="#cfcfcf", lw=.9, zorder=1)
+    axs[0].plot([c.min(), c.max()], [y, y], color=S.INK, lw=.9, zorder=2)
+    axs[0].plot(g["L1"], y, "o", mfc="white", mec=S.INK, ms=4.5, mew=.8, zorder=3)
+    axs[0].plot(c["L1"], y, "o", color=S.INK, ms=4.5, zorder=4)
     rr = real[(real.model == m) & (real.L == L_) & (real.input == k) & (real.panel == "ALL")].iloc[0]
     axs[1].plot([(rr.cal_lo90 - .8) * 100, (rr.cal_hi90 - .8) * 100], [y, y], color=S.INK, lw=.9)
     axs[1].plot(rr.e, y, "o", mfc="white", mec=S.INK, ms=4.5, mew=.8)
     axs[1].plot(rr.ce, y, "o", color=S.INK, ms=4.5)
-axs[0].set_yticks(range(len(ROWS)), [lab(*r_) for r_ in ROWS][::-1])
-axs[1].tick_params(axis="y", left=False)
-fig.legend(handles=[Line2D([], [], color=S.MID, lw=2.4, label="보정 전(범위)"), Line2D([], [], color=S.INK, lw=2.4, label="보정 후(범위)"),
-                    Line2D([], [], marker="o", mfc="white", mec=S.INK, ls="", ms=4.5, label="보정 전"), Line2D([], [], marker="o", color=S.INK, ls="", ms=4.5, label="보정 후"),
-                    Line2D([], [], color=S.INK, lw=.9, label="보정 후 90% 신뢰구간"), Patch(fc=S.OKBAND, label="허용 범위(2%p) 안쪽")],
-           loc="outside lower center", ncol=3)
+axs[0].set_yticks(range(len(ROWS)), [lab(*r_) for r_ in ROWS][::-1]); axs[1].tick_params(axis="y", left=False)
+fig.legend(handles=[Line2D([], [], marker="o", mfc="white", mec=S.INK, ls="", ms=4.5, label="보정 전"),
+                    Line2D([], [], marker="o", color=S.INK, ls="", ms=4.5, label="보정 후"),
+                    Line2D([], [], color="#cfcfcf", lw=.9, label="(가) 보정 전 17개 시나리오 범위"),
+                    Line2D([], [], color=S.INK, lw=.9, label="(가) 보정 후 범위, (나) 90% 신뢰구간"),
+                    Patch(fc=S.OKBAND, label="허용 범위(2%p) 안쪽")], loc="outside lower center", ncol=3)
 S.save(fig, "fig6_1_보정전후_오차.png")
 print("ok")
