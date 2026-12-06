@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""발표 v20 전용 개념 그림: TSFM이 다음 날 분위수를 내고, 0.1~0.9 사이가 80% 예측구간이 되는 모습(숫자 없는 도식).
+"""발표 v20 전용 개념 그림(숫자는 설명용 예시).
+s_tsfm_분포.png: TSFM이 내는 다음 날 분위수 9개와 80% 예측구간.
+s_캘리브레이션.png: 날마다의 80% 예측구간과 실제값, 들어간 비율과 캘리브레이션 오차.
 실행: python3 gen/deck/figs_deck_v20.py (05_논문작성에서)"""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -8,29 +10,40 @@ import matplotlib.pyplot as plt
 from scipy.stats import norm
 import figstyle as S
 S.apply(); S.OUT = pathlib.Path("발표/v20/figs")
-rng = np.random.default_rng(3)
-past = np.cumsum(rng.normal(0, 1, 30)) * 0.35
-fig, ax = plt.subplots(figsize=(6.2, 3.2))
-t = np.arange(30)
-ax.plot(t, past, color=S.INK, lw=1.2)
-ax.text(14.5, past.max() + 0.9, "입력: 과거 값", ha="center", color=S.MID, fontsize=S.FS)
-x0, mu, sd = 45, past[-1], 0.9
-from matplotlib.patches import FancyBboxPatch
-ax.add_patch(FancyBboxPatch((32.5, mu - 0.9), 7, 1.8, boxstyle="round,pad=0.2", fc="white", ec=S.ACC2, lw=1.2))
-ax.text(36, mu, "TSFM", ha="center", va="center", color=S.ACC2, fontsize=S.FS + 1, fontweight="bold")
-ax.annotate("", xy=(32.2, mu), xytext=(29.8, past[-1]), arrowprops=dict(arrowstyle="->", color=S.MID, lw=1))
-ax.annotate("", xy=(x0 - 0.8, mu), xytext=(39.9, mu), arrowprops=dict(arrowstyle="->", color=S.MID, lw=1))
-y = np.linspace(mu - 3 * sd, mu + 3 * sd, 300); d = norm.pdf(y, mu, sd); d = d / d.max() * 5
-ax.fill_betweenx(y, x0, x0 + d, color="#e6e6e6", lw=0)
+
+# 1) 분포와 80% 예측구간
+fig, ax = plt.subplots(figsize=(3.0, 3.3))
+y = np.linspace(-3, 3, 300); d = norm.pdf(y) / norm.pdf(0) * 5
+ax.fill_betweenx(y, 0, d, color="#e6e6e6", lw=0)
 for q in np.arange(1, 10) / 10:
-    yq = norm.ppf(q, mu, sd); hl = q in (0.1, 0.9)
-    ax.plot([x0, x0 + norm.pdf(yq, mu, sd) / norm.pdf(mu, mu, sd) * 5], [yq, yq], color=S.ACC2 if hl else S.MID, lw=1.6 if hl else 0.6)
-lo, hi = norm.ppf(.1, mu, sd), norm.ppf(.9, mu, sd)
-ax.annotate("", xy=(x0 + 6.2, lo), xytext=(x0 + 6.2, hi), arrowprops=dict(arrowstyle="<->", color=S.ACC2, lw=1.4))
-ax.text(x0 + 6.8, mu, "80%\n예측구간", ha="left", va="center", color=S.ACC2, fontsize=S.FS, fontweight="bold")
-ax.text(x0 - 0.4, hi, "0.9 분위수", ha="right", va="center", color=S.ACC2, fontsize=S.FS_SMALL)
-ax.text(x0 - 0.4, lo, "0.1 분위수", ha="right", va="center", color=S.ACC2, fontsize=S.FS_SMALL)
-ax.text(x0 + 2.5, mu + 3 * sd + 0.3, "출력: 다음 날 값의\n분위수 9개", ha="center", color=S.MID, fontsize=S.FS)
-ax.set_xlim(-1, x0 + 13); ax.set_ylim(min(past.min(), lo) - 1.0, max(past.max(), mu + 3 * sd) + 1.6)
-ax.set_xticks([]); ax.set_yticks([]); ax.spines["left"].set_visible(False); ax.spines["bottom"].set_visible(False)
-S.save(fig, "s_tsfm_구간.png"); print("ok")
+    yq = norm.ppf(q); hl = q in (0.1, 0.9)
+    ax.plot([0, norm.pdf(yq) / norm.pdf(0) * 5], [yq, yq], color=S.ACC2 if hl else S.MID, lw=1.6 if hl else 0.6)
+lo, hi = norm.ppf(.1), norm.ppf(.9)
+ax.annotate("", xy=(6.0, lo), xytext=(6.0, hi), arrowprops=dict(arrowstyle="<->", color=S.ACC2, lw=1.4))
+ax.text(6.4, 0, "80%\n예측구간", ha="left", va="center", color=S.ACC2, fontsize=S.FS, fontweight="bold")
+ax.text(-0.3, hi, "0.9 분위수", ha="right", va="center", color=S.ACC2, fontsize=S.FS_SMALL)
+ax.text(-0.3, lo, "0.1 분위수", ha="right", va="center", color=S.ACC2, fontsize=S.FS_SMALL)
+ax.set_title("TSFM의 출력: 다음 날 값의 분위수 9개", loc="center", fontsize=S.FS)
+ax.set_xlim(-3.2, 9.5); ax.set_ylim(-3.1, 3.1); ax.axis("off")
+S.save(fig, "s_tsfm_분포.png")
+
+# 2) 캘리브레이션 오차: 20일 중 14일 들어감(예시)
+rng = np.random.default_rng(7)
+n = 20; out = {2, 5, 9, 13, 16, 18}
+fig, ax = plt.subplots(figsize=(6.2, 2.6))
+for i in range(n):
+    c = rng.normal(0, .15); w = 1.0 + rng.normal(0, .08)
+    ax.plot([i, i], [c - w, c + w], color="#a9bfe3", lw=6, solid_capstyle="butt", zorder=1)
+    if i in out:
+        yv = c + (w + 0.25 + abs(rng.normal(0, .3))) * (1 if i % 2 else -1); col = S.ACC
+    else:
+        yv = c + rng.uniform(-.8, .8) * w; col = S.INK
+    ax.plot(i, yv, "o", color=col, ms=4.5, zorder=3)
+ax.set_xticks([0, 4, 9, 14, 19], ["1일", "5일", "10일", "15일", "20일"]); ax.set_yticks([])
+ax.spines["left"].set_visible(False); ax.set_xlim(-0.8, n - 0.2)
+ax.set_title("예: 20일 가운데 14일 들어감 → 비율 70% → 캘리브레이션 오차 70% − 80% = −10%p", loc="left", fontsize=S.FS)
+from matplotlib.lines import Line2D
+fig.legend(handles=[Line2D([], [], color="#a9bfe3", lw=6, label="날마다의 80% 예측구간"), Line2D([], [], marker="o", color=S.INK, ls="", label="구간 안의 실제값"),
+                   Line2D([], [], marker="o", color=S.ACC, ls="", label="구간 밖의 실제값")], loc="outside lower center", ncol=3)
+S.save(fig, "s_캘리브레이션.png")
+print("ok")
