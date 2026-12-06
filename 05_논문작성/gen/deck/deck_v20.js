@@ -10,8 +10,8 @@ pres.title = "석사학위논문 심사 발표";
 const F = "Malgun Gothic";
 const C = { navy: "1D3461", blue: "2F62B0", light: "DDE6F1", panel: "F1F2F4", green: "2E7D4F", greenL: "EAF5E1", red: "C0392B", gray: "6B7280", line: "C9CED6", text: "222222" };
 const NAV = ["핵심 개념", "질문과 기여", "연구 설계", "실험 결과", "결론"];
-const TOTAL = 19;
-const OUT = "발표/석사학위논문_심사발표_v20.6_앞부분.pptx";
+const TOTAL = 20;
+const OUT = "발표/석사학위논문_심사발표_v20.7_설계까지.pptx";
 // 참고문헌 번호(원고 cite.py 순서, 304차 기준)
 const R = { rahimikia: 4, noguer: 5, basel: 6, sun: 7, romano: 8, gibbs: 9, woo: 3, adler: 18, decker: 19, michael: 20, lakens: 29 };
 
@@ -70,6 +70,14 @@ function bcard(s, x, y, w, h, title, items, fs) { fs = fs || 13;
   items.forEach((t, i) => runs.push({ text: t, options: { bullet: { indent: 13 }, breakLine: i < items.length - 1, paraSpaceAfter: 5 } }));
   s.addText(runs, { x: x + 0.2, y: y + 0.13, w: w - 0.4, h: h - 0.26, fontFace: F, fontSize: fs, color: C.text, valign: "top", margin: 0, isTextBox: true });
 }
+// 이름표 칸: 위에 남색 이름표, 아래 불릿
+function lbox(s, x, y, w, h, label, items, fs, col) { fs = fs || 12.5; col = col || C.navy;
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: "FFFFFF" }, line: { color: col, width: 1.25 } });
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 0.42, fill: { color: col }, line: { color: col } });
+  s.addText(label, { x: x + 0.15, y, w: w - 0.3, h: 0.42, fontFace: F, fontSize: fs + 0.5, bold: true, color: "FFFFFF", valign: "middle", margin: 0, isTextBox: true });
+  const runs = items.map((t, i) => ({ text: t, options: { bullet: { indent: 13 }, breakLine: i < items.length - 1, paraSpaceAfter: 5 } }));
+  s.addText(runs, { x: x + 0.18, y: y + 0.52, w: w - 0.36, h: h - 0.62, fontFace: F, fontSize: fs, color: C.text, valign: "top", margin: 0, isTextBox: true });
+}
 function band(s, y, text) {
   s.addShape(pres.shapes.RECTANGLE, { x: 0.45, y, w: 12.43, h: 0.62, fill: { color: C.navy }, line: { color: C.navy } });
   s.addText(text, { x: 0.65, y, w: 12.0, h: 0.62, fontFace: F, fontSize: 15, bold: true, color: "FFFFFF", valign: "middle", margin: 0, isTextBox: true });
@@ -101,9 +109,9 @@ const P = { B1: 29, B2: 30, B3: 31, B4: 32, B5: 33 };
 { const s = S(); head(s, "목차", null);
   [["01", "핵심 개념", "TSFM의 예측구간과 캘리브레이션 오차, 금융 특성", "3~4쪽"],
    ["02", "연구 질문과 기여", "연구 질문과 가설, 새로운 점과 기여", "5~6쪽"],
-   ["03", "연구 설계", "실험 개요, 합성 데이터, 예측과 보정, 평가 방법", "7~11쪽"],
-   ["04", "실험 결과", "RQ1 캘리브레이션 평가, RQ2 오차의 요인, RQ3 보정의 효과", "12~15쪽"],
-   ["05", "결론", "결론, 선행연구와의 관계, 한계와 향후 연구", "16~18쪽"]].forEach(([no, t, d, pg], i) => { const y = 1.8 + i * 0.98;
+   ["03", "연구 설계", "실험 개요, 합성 데이터, 예측 방법, 보정과 평가 단위, 평가 방법", "7~12쪽"],
+   ["04", "실험 결과", "RQ1 캘리브레이션 평가, RQ2 오차의 요인, RQ3 보정의 효과", "13~16쪽"],
+   ["05", "결론", "결론, 선행연구와의 관계, 한계와 향후 연구", "17~19쪽"]].forEach(([no, t, d, pg], i) => { const y = 1.8 + i * 0.98;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.8, y, w: 0.75, h: 0.78, rectRadius: 0.08, fill: { color: C.navy }, line: { color: C.navy } });
     s.addText(no, { x: 0.8, y, w: 0.75, h: 0.78, fontFace: F, fontSize: 19, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0, isTextBox: true });
     s.addShape(pres.shapes.RECTANGLE, { x: 1.65, y, w: 10.85, h: 0.78, fill: { color: C.panel }, line: { color: C.panel } });
@@ -165,6 +173,82 @@ const P = { B1: 29, B2: 30, B3: 31, B4: 32, B5: 33 };
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.15, y: yy + 0.04, w: 0.85, h: 0.3, rectRadius: 0.06, fill: { color: col }, line: { color: col } });
       s.addText(lab, { x: x + 0.15, y: yy + 0.04, w: 0.85, h: 0.3, fontFace: F, fontSize: 10.5, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0, isTextBox: true });
       s.addText(txt, { x: x + 1.1, y: yy - 0.02, w: w - 1.25, h: 0.62, fontFace: F, fontSize: 11.5, bold: k === 2, color: k === 2 ? C.navy : C.text, valign: "top", margin: 0, isTextBox: true }); }); });
-  foot(s, 6, "1장 1.1, 1.3, 표 1-1"); }
+  foot(s, 6, "1장 1.1, 1.3, 표 1-1");
+  s.addNotes("오라클 모형은 연구 설계의 예측 방법(10쪽)에서 설명한다. 여기서 물으면 뒤에서 설명드리겠다고 답한다."); }
+
+// 7 실험 개요
+{ const s = S(); head(s, ["실험 개요", "합성 데이터와 실제 주식에 같은 절차를 적용해, 두 결과를 그대로 비교할 수 있게 했다."], "연구 설계");
+  fit(s, "figs/v6/fig3_1_실험흐름.png", 0.45, 1.7, 6.6, 5.15);
+  lbox(s, 7.3, 1.75, 5.58, 2.35, "합성 데이터", ["금융 특성을 하나씩만 넣은 데이터이다.", "17개 시나리오, 시나리오마다 시계열 100개", "시나리오와 실험 조건마다 평가일 6,000일"]);
+  lbox(s, 7.3, 4.3, 5.58, 2.55, "실제 주식", ["미국 5종목: AAPL, AMZN, GOOG, JPM, META", "한국 5종목: 삼성전자, SK하이닉스, 현대차, 한국전력, 현대모비스", "평가 기간 2017년 1월 ~ 2026년 9월, 평가일 17,700일"]);
+  foot(s, 7, "3장 3.2, 3.3, 그림 3-1, 표 3-3");
+  s.addNotes("미국 종목은 같은 TSFM의 점 예측을 평가한 선행연구와 같게 했다. 한국 종목은 평가를 시작한 2017년 1월 2일의 시가총액 순으로 골랐다. 현재 시가총액으로 고르면 그동안 크게 성장한 종목만 들어가기 때문이다."); }
+
+// 8 합성 데이터: 만드는 방법
+{ const s = S(); head(s, ["합성 데이터를 만드는 방법", "실제 주가로는 특성 하나의 영향을 따로 볼 수 없어, 특성을 하나씩만 넣은 합성 데이터를 만들었다."], "연구 설계");
+  [["① 강도 측정", ["실제 10종목에서 특성마다 강도를 측정했다."]],
+   ["② 강도 단계", ["L1: 특성 없음", "L3: 가장 약한 종목, L4: 중간 종목, L5: 가장 강한 종목", "L2: L1과 L3의 중간"]],
+   ["③ 생성", ["특성을 하나씩만 넣어 만들었다.", "같은 번호의 시계열은 모든 시나리오에서 같은 난수를 썼다."]],
+   ["④ 조정", ["모든 시나리오의 평균과 표준편차를 같게 맞췄다."]]].forEach(([t, d], i) => {
+    const x = 0.45 + i * 3.15;
+    lbox(s, x, 1.8, 2.95, 2.75, t, d, 12.5);
+    if (i < 3) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 2.97, y: 3.0, w: 0.16, h: 0.3, fill: { color: C.blue }, line: { color: C.blue } }); });
+  bcard(s, 0.45, 4.75, 6.1, 1.3, "L1(특성 없는 기준 데이터)", ["평균 0, 표준편차 2.11%인 정규분포에서 날마다 독립으로 뽑았다.", "2.11%는 실제 10종목 표준편차의 중간값이다."], 12.5);
+  bcard(s, 6.78, 4.75, 6.1, 1.3, "시나리오", ["L1 하나 + 네 특성 × L2~L5 = 17개", "시나리오마다 시계열 100개(각 532일)"], 12.5);
+  band(s, 6.22, "평균과 표준편차가 같으므로, L1과의 캘리브레이션 오차 차이는 특성 때문에만 생긴다.");
+  foot(s, 8, "3장 3.3.1");
+  s.addNotes("시계열 하나는 532일이며, 처음 200일은 생성 초기값의 영향이 남아 버리고 나머지를 입력 252일과 평가 단위 80일로 썼다. 가격을 입력하는 조건에는 시작 가격 100에 로그수익률을 누적한 가격을 썼다."); }
+
+// 9 합성 데이터: 특성별 생성
+{ const s = S(); head(s, "특성별로 바꾼 것", "연구 설계");
+  table(s, [["특성", "만든 모형", "강도로 바꾼 값", "고정한 것"],
+    ["군집", "GARCH(1,1)", "α + β: 큰 변동이 얼마나 오래 이어지는지\n(1에 가까울수록 오래 이어짐)", "α와 β의 비는 1 : 9"],
+    ["두꺼운 꼬리", "분산을 맞춘 t분포", "자유도: 작을수록 극단값이 많음", "일별 표준편차는 날마다 같게"],
+    ["전환 빈도", "두 국면의 마르코프 전환", "국면이 바뀌는 빈도", "전환 크기는 L4 수준\nL5만 실제보다 빈도 두 배"],
+    ["전환 크기", "두 국면의 마르코프 전환", "두 국면의 표준편차 비", "전환 빈도는 L4 수준"]],
+    { x: 0.45, y: 1.75, w: 7.3, colW: [1.35, 1.9, 2.4, 1.65], fontSize: 11.5, boldFirst: true, rowH: [0.4, 0.95, 0.7, 0.85, 0.7] });
+  s.addText("강도는 군집과 꼬리는 GARCH-t 모형으로, 국면 전환은 마르코프 전환 모형으로 실제 10종목에서 추정했다.", { x: 0.45, y: 5.55, w: 7.3, h: 0.6, fontFace: F, fontSize: 11.5, color: C.gray, margin: 0, isTextBox: true });
+  fit(s, "figs/v6/fig3_4_합성특성.png", 8.0, 1.65, 4.88, 5.25);
+  foot(s, 9, "2장 2.1.2, 3장 3.3.1, 그림 3-4");
+  s.addNotes("오른쪽 그림: (가) 군집 L5의 일별 표준편차, (나) L1과 꼬리 L5의 분포(로그 눈금), (다) 전환 빈도 L4와 L5, (라) 전환 크기 L2와 L5. 회색 점선은 L1(날마다 2.11%)이다. 전환 빈도는 실제 주식에서 관측이 드물어 L5만 빈도를 두 배로 늘렸다."); }
+
+// 10 예측 방법
+{ const s = S(); head(s, ["예측 방법", "TSFM 4종에 입력 조건 4개를 조합한 16개 실험 조건으로 다음 날 로그수익률의 80% 예측구간을 만들었다."], "연구 설계");
+  stat(s, 0.45, 1.8, 2.0, 1.2, "4종", "TSFM");
+  s.addText("×", { x: 2.45, y: 1.8, w: 0.4, h: 1.2, fontFace: F, fontSize: 24, bold: true, color: C.gray, align: "center", valign: "middle", margin: 0, isTextBox: true });
+  stat(s, 2.85, 1.8, 2.0, 1.2, "4개", "입력 조건");
+  s.addText("=", { x: 4.85, y: 1.8, w: 0.4, h: 1.2, fontFace: F, fontSize: 24, bold: true, color: C.gray, align: "center", valign: "middle", margin: 0, isTextBox: true });
+  stat(s, 5.25, 1.8, 2.0, 1.2, "16개", "실험 조건");
+  lbox(s, 0.45, 3.2, 3.3, 3.65, "TSFM 4종", ["Chronos-T5", "Chronos-2", "TimesFM", "Moirai", "모두 제로샷으로 썼다."]);
+  lbox(s, 3.95, 3.2, 3.3, 3.65, "입력 조건 4개", ["입력 길이: 21일(한 달), 252일(1년)", "입력 형태: 로그수익률, 가격", "가격을 넣으면 낸 분위수를 로그수익률로 바꿔 평가했다."]);
+  lbox(s, 7.5, 1.8, 5.38, 1.6, "RW (21일, 252일)", ["입력 기간 로그수익률의 평균과 표준편차로 만든 정규분포", "H1에서 TSFM과 비교하는 기준이다."], 12, C.blue);
+  lbox(s, 7.5, 3.55, 5.38, 1.5, "GARCH-t (252일)", ["군집과 두꺼운 꼬리를 직접 담은 금융 모형", "비교용으로 함께 보였고, 가설 판정에는 쓰지 않았다."], 12, C.blue);
+  lbox(s, 7.5, 5.2, 5.38, 1.65, "오라클 모형 (합성 데이터만)", ["데이터를 만든 분포를 아는 모형으로, 실제값이 80% 들어가는 구간을 낸다.", "평가 절차 검증과 보정 후 구간 폭 비교의 기준이다."], 12, C.green);
+  foot(s, 10, "3장 3.4");
+  s.addNotes("기준 모형 3개 조건을 더하면 실험 조건은 19개이다. GARCH(1,1)은 관측치가 적으면 추정이 크게 치우쳐 252일 입력에서만 썼다. 실험 중 바꾼 설정은 Chronos-T5의 표본 추출 설정 하나로, 기본 설정이 분포의 양 끝을 잘라 구간이 비정상적으로 좁아져 제한을 풀고 다시 예측했다."); }
+
+// 11 보정과 평가 단위
+{ const s = S(); head(s, ["보정과 평가 단위", "보정은 모델을 그대로 두고 구간의 폭만 날마다 조정하며, 80일 평가 단위마다 처음부터 다시 적용했다."], "연구 설계");
+  fit(s, "figs/v6/fig2_1_적응형콘포멀.png", 0.45, 1.7, 7.2, 3.15);
+  lbox(s, 7.9, 1.75, 4.98, 3.1, "적응형 콘포멀 예측", ["지난날 실제값이 구간을 벗어난 정도로 다음 날 구간을 넓히거나 좁힌다.", "벗어난 날이 많으면 넓히고, 적으면 좁힌다.", "TSFM, 기준 모형, 오라클 모형에 같은 방법을 썼다."]);
+  fit(s, "figs/v6/fig3_2_평가단위.png", 0.45, 5.0, 7.2, 1.9);
+  lbox(s, 7.9, 5.0, 4.98, 1.85, "평가 단위 80일", ["처음 20일은 보정 기록만 모으고 평가하지 않는다.", "보정 전후 구간을 같은 60일에서 비교한다."]);
+  foot(s, 11, "2장 2.5, 3장 3.2, 3.5, 그림 2-1, 그림 3-2");
+  s.addNotes("80일은 새 모델의 예측구간을 약 한 달 지켜보며 보정 기록을 모은 뒤, 한 분기 동안 쓰고 점검하는 상황을 가정한 것이다. 이 길이는 최적화하지 않았다. 그림 2-1 (나)는 표준편차가 모델이 본 것의 1.5배인 가상 자료로, 실제값이 들어간 비율이 모델 구간에서 65.0%, 보정한 구간에서 80.0%이다."); }
+
+// 12 평가 방법
+{ const s = S(); head(s, "평가 방법", "연구 설계");
+  lbox(s, 0.45, 1.75, 4.0, 1.95, "캘리브레이션 오차 (주지표)", ["RQ1~RQ3: 실제값이 80% 구간에 들어갔는지", "허용 범위: 크기 2%p"], 12.5);
+  lbox(s, 4.66, 1.75, 4.0, 1.95, "분위수 손실", ["H1: 예측 분포 전체의 정확도", "RW보다 몇 % 작은지로 비교, 허용 범위 2%"], 12.5);
+  lbox(s, 8.87, 1.75, 4.01, 1.95, "구간 폭", ["RQ3: 보정 후 구간이 얼마나 넓은지", "오라클 모형의 구간과 비교"], 12.5);
+  table(s, [["가설", "비교", "검정"],
+    ["H1", "TSFM과 RW의 분위수 손실", "달력 월별 평균 차이의 t검정"],
+    ["H2-1~H2-4", "같은 시계열의 L1과 L5", "Wilcoxon 부호순위 검정"],
+    ["H2-5", "네 특성(L4와 L5의 평균)", "Friedman 검정"],
+    ["H3", "보정 후 캘리브레이션 오차", "동등성 검정(90% 신뢰구간)"]],
+    { x: 0.45, y: 3.95, w: 7.1, colW: [1.4, 2.95, 2.75], fontSize: 12, boldFirst: true, rowH: 0.5 });
+  lbox(s, 7.8, 3.95, 5.08, 2.9, "판정", ["유의하고 허용 범위를 넘으면 지지, 유의하나 범위 안이면 유의하나 작음, 반대로 유의하면 반대 방향", "유의수준 5%, 16개 조건의 반복 검정은 Holm 방법으로 보정", "2%p는 구간 밖 비율이 목표 20%에서 18~22%로 달라지는 크기"], 12);
+  foot(s, 12, "3장 3.6, 표 3-4");
+  s.addNotes("허용 범위는 실무에서 의미가 있다고 볼 가장 작은 차이로 실험 전에 정했다(Lakens 2017). 평가일이 많으면 의미 없는 작은 차이도 유의하게 나오기 때문이다. 합성 데이터는 시나리오와 실험 조건마다 6,000일을 평가하므로 캘리브레이션 오차의 표준오차가 약 0.5%p이고, 2%p는 그 네 배 가까이 된다. H2-5는 전환 빈도 L5가 실제보다 빈도를 두 배로 키운 단계라 L4와 평균을 냈다."); }
 
 pres.writeFile({ fileName: OUT }).then(f => { console.log("wrote", f); const cp = require("child_process"); cp.execSync(`python3 gen/deck/korean_wrap.py "${OUT}"`, { stdio: "inherit" }); try { cp.execSync(`zip -dq "${OUT}" "*/"`); } catch (e) {} });
