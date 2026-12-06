@@ -11,7 +11,7 @@ const F = "Malgun Gothic";
 const C = { navy: "1D3461", blue: "2F62B0", light: "DDE6F1", panel: "F1F2F4", green: "2E7D4F", greenL: "EAF5E1", red: "C0392B", gray: "6B7280", line: "C9CED6", text: "222222" };
 const NAV = ["핵심 개념", "질문과 기여", "연구 설계", "실험 결과", "결론"];
 const TOTAL = 19;
-const OUT = "발표/석사학위논문_심사발표_v20.2_앞부분.pptx";
+const OUT = "발표/석사학위논문_심사발표_v20.3_앞부분.pptx";
 // 참고문헌 번호(원고 cite.py 순서, 304차 기준)
 const R = { rahimikia: 4, noguer: 5, basel: 6, sun: 7, romano: 8, gibbs: 9, woo: 3, adler: 18, decker: 19, michael: 20, lakens: 29 };
 
@@ -124,19 +124,22 @@ const P = { B1: 29, B2: 30, B3: 31, B4: 32, B5: 33 };
 // 5 금융 특성
 { const s = S(); head(s, ["금융 특성", "금융 수익률에는 군집, 두꺼운 꼬리, 국면 전환이 함께 나타난다."], "핵심 개념");
   fit(s, "figs/v6/fig3_3_AAPL_특성.png", 0.45, 1.7, 6.3, 4.65);
-  s.addText("AAPL(2019년 7월~2021년 6월). 2020년 3월 전후에 극단적인 수익률(빨간 점), 높은 변동성, 고변동성 국면(분홍)이 함께 나타났다.", { x: 0.45, y: 6.38, w: 6.3, h: 0.5, fontFace: F, fontSize: 11, color: C.gray, margin: 0, isTextBox: true });
-  [["군집", ["변동이 큰 날이 몰려서 나타난다.", "모형: GARCH(1,1)", "강도: α + β(클수록 큰 변동이 오래 이어짐)"]],
-   ["두꺼운 꼬리", ["극단값이 정규분포보다 자주 나온다.", "모형: t분포", "강도: 자유도(작을수록 꼬리가 두꺼움)"]],
-   ["국면 전환", ["변동성이 낮은 시기와 높은 시기가 번갈아 나타난다.", "모형: 마르코프 전환 모형", "강도: 전환 빈도, 전환 크기(두 국면의 표준편차 비)"]]].forEach(([t, d], i) =>
-    bcard(s, 7.0, 1.75 + i * 1.72, 5.88, 1.6, t, d, 12.5));
+  s.addText("AAPL(2019년 7월~2021년 6월): (가) 종가, (나) 로그수익률, (다) 직전 20거래일 변동성", { x: 0.45, y: 6.38, w: 6.3, h: 0.5, fontFace: F, fontSize: 11, color: C.gray, margin: 0, isTextBox: true });
+  [["군집", ["변동이 큰 날이 몰려서 나타난다.", "그림 (다): 2020년 3월에 변동성이 크게 오른 뒤 한동안 높게 이어졌다."]],
+   ["두꺼운 꼬리", ["극단값이 정규분포보다 자주 나온다.", "그림 (나): 표준편차 3배 띠 밖으로 벗어난 날(빨간 점)이 여러 번 나왔다."]],
+   ["국면 전환", ["변동성이 낮은 시기와 높은 시기가 번갈아 나타나고, 그 사이가 갑자기 바뀐다.", "그림의 분홍 음영: 고변동성 국면으로 추정된 기간"]]].forEach(([t, d], i) =>
+    bcard(s, 7.0, 1.75 + i * 1.45, 5.88, 1.33, t, d, 12.5));
+  s.addShape(pres.shapes.RECTANGLE, { x: 7.0, y: 6.15, w: 5.88, h: 0.7, fill: { color: C.navy }, line: { color: C.navy } });
+  s.addText("세 특성이 같은 시기에 겹쳐 나타나, 실제 주가로는 특성 하나의 영향을 따로 볼 수 없다.", { x: 7.15, y: 6.15, w: 5.58, h: 0.7, fontFace: F, fontSize: 12.5, bold: true, color: "FFFFFF", valign: "middle", margin: 0, isTextBox: true });
   foot(s, 4, "1장 1.1, 2장 2.1.2, 그림 3-3"); }
 
 // 6 연구 질문과 가설
 { const s = S(); head(s, "연구 질문과 가설", "질문과 기여");
+  const bl = (arr) => ({ text: arr.map((t, i) => ({ text: t, options: { bullet: { indent: 11 }, breakLine: i < arr.length - 1 } })), options: { valign: "middle" } });
   table(s, [["연구 질문", "가설", "세운 근거"],
-    ["RQ1. TSFM이 예측한 확률분포의 80% 예측구간에 실제값이 80% 확률로 들어가는가?", "H1: 실제 주식에서 TSFM의 분포 정확도는 RW보다 높다.", "구간이 맞아도 분포 전체는 틀릴 수 있다.\n그래서 가장 단순한 분포 예측인 RW와 비교했다."],
-    ["RQ2. 캘리브레이션 오차를 키우는 요인은 금융 특성인가, 모델의 종류나 입력 설정인가?", "H2-1: 군집이 강해질수록 80% 예측구간에 실제값이 덜 들어간다.\nH2-2: 꼬리가 두꺼워질수록 80% 예측구간에 실제값이 덜 들어간다.\nH2-3: 국면 전환이 많이 발생할수록 80% 예측구간에 실제값이 덜 들어간다.\nH2-4: 국면 전환의 크기가 클수록 80% 예측구간에 실제값이 덜 들어간다.\nH2-5: 금융 특성마다 캘리브레이션 오차는 다르다.", "금융 특성이 예측을 어렵게 한다는 연구가 있다.\n다만 처음부터 학습한 모델만 다뤘다.\nTSFM의 사전학습 데이터에서 금융 분야는 약 0.1%이고, 개별 주식은 없다."],
-    ["RQ3. TSFM 예측에 보정을 하면 캘리브레이션 오차가 줄어드는가, 구간 폭은 좁아지는가?", "H3: 적응형 콘포멀 예측으로 보정하면 캘리브레이션 오차가 허용 범위(2%p) 안으로 들어간다.", "TSFM은 다시 학습하지 않고 쓴다.\n그래서 예측은 그대로 두고 구간만 고치는 보정을 썼다."]],
+    ["RQ1. TSFM이 예측한 확률분포의 80% 예측구간에 실제값이 80% 확률로 들어가는가?", "H1: 실제 주식에서 TSFM의 분포 정확도는 RW보다 높다.", bl(["구간이 맞아도 분포 전체는 틀릴 수 있다.", "가장 단순한 분포 예측인 RW와 비교했다."])],
+    ["RQ2. 캘리브레이션 오차를 키우는 요인은 금융 특성인가, 모델의 종류나 입력 설정인가?", "H2-1: 군집이 강해질수록 80% 예측구간에 실제값이 덜 들어간다.\nH2-2: 꼬리가 두꺼워질수록 80% 예측구간에 실제값이 덜 들어간다.\nH2-3: 국면 전환이 많이 발생할수록 80% 예측구간에 실제값이 덜 들어간다.\nH2-4: 국면 전환의 크기가 클수록 80% 예측구간에 실제값이 덜 들어간다.\nH2-5: 금융 특성마다 캘리브레이션 오차는 다르다.", bl(["금융 특성이 예측을 어렵게 한다는 연구가 있지만, 처음부터 학습한 모델만 다뤘다.", "TSFM의 사전학습 데이터에서 금융 분야는 약 0.1%이고, 개별 주식은 없다."])],
+    ["RQ3. TSFM 예측에 보정을 하면 캘리브레이션 오차가 줄어드는가, 구간 폭은 좁아지는가?", "H3: 적응형 콘포멀 예측으로 보정하면 캘리브레이션 오차가 허용 범위(2%p) 안으로 들어간다.", bl(["TSFM은 다시 학습하지 않고 쓴다.", "예측은 그대로 두고 구간만 고치는 보정을 썼다."])]],
     { x: 0.45, y: 1.75, w: 12.43, colW: [3.4, 5.35, 3.68], fontSize: 12, rowH: [0.42, 1.0, 2.45, 1.0] });
   foot(s, 5, "1장 1.2, 3장 3.1, 2장 2.2");
   s.addNotes("RW는 입력 기간 로그수익률의 평균과 표준편차로 만든 정규분포이다. H2-1~H2-4는 특성을 가장 강하게 넣은 L5와 특성이 없는 L1을 비교한다."); }
@@ -150,15 +153,15 @@ const P = { B1: 29, B2: 30, B3: 31, B4: 32, B5: 33 };
     ["FinStressTS (KDD 2026)", x, "합성", o, x, x],
     ["CQR (NeurIPS 2019), 적응형 콘포멀 예측 (NeurIPS 2021)", x, "-", x, o, o],
     [{ text: "본 연구", options: { bold: true, color: C.navy, fill: { color: C.light } } }, ...[o, o, o, o, o].map(t => ({ text: t, options: { bold: true, color: C.navy, align: "center", fill: { color: C.light } } }))]],
-    { x: 0.45, y: 1.7, w: 12.43, colW: [4.4, 1.45, 1.45, 1.6, 1.95, 1.58], fontSize: 11.5, center: [1, 2, 3, 4, 5], rowH: 0.36 });
+    { x: 0.45, y: 1.68, w: 12.43, colW: [4.9, 1.35, 1.35, 1.5, 1.85, 1.48], fontSize: 11, center: [1, 2, 3, 4, 5], rowH: 0.32, margin: [2, 6, 2, 6] });
   [["새로운 점 1 (RQ1)", "금융 수익률에서 TSFM 예측구간의 캘리브레이션 평가", "점 예측만 평가했다.", "80% 예측구간의 캘리브레이션 오차를 평가했다.", "TSFM의 예측구간은 쓰기 전에 확인해야 한다는 근거"],
    ["새로운 점 2 (RQ2)", "금융 특성별 합성 데이터로 TSFM 오차의 요인 진단", "처음부터 학습한 모델만 진단했다.", "사전학습 TSFM에 적용해 오차가 특성 때문인지, 모델과 입력 때문인지 나눴다.", "점검할 때 먼저 볼 곳은 모델과 입력 설정"],
    ["새로운 점 3 (RQ3)", "TSFM 예측구간의 재학습 없는 보정과 그 비용", "TSFM과 금융 수익률에는 적용하지 않았다.", "재학습 없이 보정하고, 늘어난 폭을 오라클 모형과 비교했다.", "재학습 없이 고치는 방법과 늘어나는 폭"]].forEach(([n, t, pre, ours, contrib], i) => {
-    const x = 0.45 + i * 4.2, y = 3.95, w = 4.03;
-    s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 2.95, fill: { color: "FFFFFF" }, line: { color: C.blue, width: 1.25 } });
+    const x = 0.45 + i * 4.2, y = 4.2, w = 4.03;
+    s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 2.68, fill: { color: "FFFFFF" }, line: { color: C.blue, width: 1.25 } });
     s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 0.82, fill: { color: C.navy }, line: { color: C.navy } });
     s.addText([{ text: n, options: { fontSize: 11, color: "C9D6EA", breakLine: true } }, { text: t, options: { fontSize: 13.5, bold: true, color: "FFFFFF" } }], { x: x + 0.15, y, w: w - 0.3, h: 0.82, fontFace: F, valign: "middle", margin: 0, isTextBox: true });
-    [["기존 연구", pre, C.gray], ["본 연구", ours, C.blue], ["기여", contrib, C.green]].forEach(([lab, txt, col], k) => { const yy = y + 0.95 + k * 0.66;
+    [["기존 연구", pre, C.gray], ["본 연구", ours, C.blue], ["기여", contrib, C.green]].forEach(([lab, txt, col], k) => { const yy = y + 0.9 + k * 0.6;
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.15, y: yy + 0.04, w: 0.85, h: 0.3, rectRadius: 0.06, fill: { color: col }, line: { color: col } });
       s.addText(lab, { x: x + 0.15, y: yy + 0.04, w: 0.85, h: 0.3, fontFace: F, fontSize: 10.5, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0, isTextBox: true });
       s.addText(txt, { x: x + 1.1, y: yy - 0.02, w: w - 1.25, h: 0.62, fontFace: F, fontSize: 11.5, bold: k === 2, color: k === 2 ? C.navy : C.text, valign: "top", margin: 0, isTextBox: true }); }); });
