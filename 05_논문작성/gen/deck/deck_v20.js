@@ -11,7 +11,7 @@ const F = "Malgun Gothic";
 const C = { navy: "1D3461", blue: "2F62B0", light: "DDE6F1", panel: "F1F2F4", green: "2E7D4F", greenL: "EAF5E1", red: "C0392B", gray: "6B7280", line: "C9CED6", text: "222222" };
 const NAV = ["핵심 개념", "질문과 기여", "연구 설계", "실험 결과", "결론"];
 const TOTAL = 19;
-const OUT = "발표/석사학위논문_심사발표_v20.5_앞부분.pptx";
+const OUT = "발표/석사학위논문_심사발표_v20.6_앞부분.pptx";
 // 참고문헌 번호(원고 cite.py 순서, 304차 기준)
 const R = { rahimikia: 4, noguer: 5, basel: 6, sun: 7, romano: 8, gibbs: 9, woo: 3, adler: 18, decker: 19, michael: 20, lakens: 29 };
 
@@ -156,7 +156,7 @@ const P = { B1: 29, B2: 30, B3: 31, B4: 32, B5: 33 };
     { x: 0.45, y: 1.68, w: 12.43, colW: [4.9, 1.35, 1.35, 1.5, 1.85, 1.48], fontSize: 11, center: [1, 2, 3, 4, 5], rowH: 0.32, margin: [2, 6, 2, 6] });
   [["새로운 점 1 (RQ1)", "금융 수익률에서 TSFM 예측구간의 캘리브레이션 평가", "점 예측만 평가했다.", "80% 예측구간의 캘리브레이션 오차를 평가했다.", "TSFM의 예측구간은 쓰기 전에 확인해야 한다는 근거"],
    ["새로운 점 2 (RQ2)", "금융 특성별 합성 데이터로 TSFM 오차의 요인 진단", "처음부터 학습한 모델만 진단했다.", "TSFM에 적용해 오차가 특성 때문인지, 모델과 입력 때문인지 나눴다.", "점검할 때 먼저 볼 곳은 모델과 입력 설정"],
-   ["새로운 점 3 (RQ3)", "TSFM 예측구간의 재학습 없는 보정과 그 비용", "TSFM과 금융 수익률에는 적용하지 않았다.", "재학습 없이 보정하고, 그 대가로 늘어난 구간 폭을 쟀다.", "재학습 없이 고치는 방법과 늘어나는 폭"]].forEach(([n, t, pre, ours, contrib], i) => {
+   ["새로운 점 3 (RQ3)", "TSFM 예측구간의 재학습 없는 보정과 그 비용", "TSFM과 금융 수익률에는 적용하지 않았다.", "재학습 없이 보정하고, 늘어난 구간 폭을 오라클 모형과 비교했다.", "재학습 없이 고치는 방법과 늘어나는 폭"]].forEach(([n, t, pre, ours, contrib], i) => {
     const x = 0.45 + i * 4.2, y = 4.2, w = 4.03;
     s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 2.68, fill: { color: "FFFFFF" }, line: { color: C.blue, width: 1.25 } });
     s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 0.82, fill: { color: C.navy }, line: { color: C.navy } });
