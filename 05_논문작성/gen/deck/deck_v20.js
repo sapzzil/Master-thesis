@@ -10,8 +10,8 @@ pres.title = "석사학위논문 심사 발표";
 const F = "Malgun Gothic";
 const C = { navy: "1D3461", blue: "2F62B0", light: "DDE6F1", panel: "F1F2F4", green: "2E7D4F", greenL: "EAF5E1", red: "C0392B", gray: "6B7280", line: "C9CED6", text: "222222" };
 const NAV = ["핵심 개념", "질문과 기여", "연구 설계", "실험 결과", "결론"];
-const TOTAL = 20;
-const OUT = "발표/석사학위논문_심사발표_v20.8_설계까지.pptx";
+const TOTAL = 21;
+const OUT = "발표/석사학위논문_심사발표_v20.9.pptx";
 // 참고문헌 번호(원고 cite.py 순서, 304차 기준)
 const R = { rahimikia: 4, noguer: 5, basel: 6, sun: 7, romano: 8, gibbs: 9, woo: 3, adler: 18, decker: 19, michael: 20, lakens: 29 };
 
@@ -28,7 +28,7 @@ function head(s, title, nav) { let lead = null; if (Array.isArray(title)) { lead
   NAV.forEach((t, i) => { const on = t === nav;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.75 + i * 1.03, y: 0.18, w: 0.98, h: 0.3, rectRadius: 0.07, fill: { color: on ? C.navy : "F3F4F6" }, line: { color: on ? C.navy : "E5E7EB", width: 0.5 } });
     s.addText(t, { x: 7.75 + i * 1.03, y: 0.18, w: 0.98, h: 0.3, fontFace: F, fontSize: 9, bold: on, color: on ? "FFFFFF" : "9CA3AF", align: "center", valign: "middle", margin: 0, isTextBox: true }); });
-  s.addText(title, { x: 0.45, y: lead ? 0.5 : 0.62, w: 7.2, h: lead ? 0.48 : 0.75, fontFace: F, fontSize: 22, bold: true, color: C.navy, valign: "middle", margin: 0, isTextBox: true });
+  s.addText(title, { x: 0.45, y: 0.5, w: 7.2, h: 0.48, fontFace: F, fontSize: 22, bold: true, color: C.navy, valign: "middle", margin: 0, isTextBox: true });
   if (lead) s.addText(para(lead, 12.43, 14.5, {}, true), { x: 0.45, y: 0.99, w: 12.43, h: 0.52, fontFace: F, fontSize: 14.5, color: C.text, valign: "middle", margin: 0, isTextBox: true });
   s.addShape(pres.shapes.LINE, { x: 0.45, y: 1.52, w: 12.43, h: 0, line: { color: C.navy, width: 1.5 } });
 }
@@ -135,8 +135,8 @@ const P = { B1: 29, B2: 30, B3: 31, B4: 32, B5: 33 };
   [["01", "핵심 개념", "TSFM의 예측구간과 캘리브레이션 오차, 금융 특성", "3~4쪽"],
    ["02", "연구 질문과 기여", "연구 질문과 가설, 새로운 점과 기여", "5~6쪽"],
    ["03", "연구 설계", "실험 개요, 합성 데이터, 예측 방법, 보정과 평가 단위, 평가 지표와 가설 판정", "7~12쪽"],
-   ["04", "실험 결과", "RQ1 캘리브레이션 평가, RQ2 오차의 요인, RQ3 보정의 효과", "13~16쪽"],
-   ["05", "결론", "결론, 선행연구와의 관계, 한계와 향후 연구", "17~19쪽"]].forEach(([no, t, d, pg], i) => { const y = 1.8 + i * 0.98;
+   ["04", "실험 결과", "RQ1 캘리브레이션 평가, RQ2 금융 특성의 영향과 오차의 요인, RQ3 보정의 효과", "13~17쪽"],
+   ["05", "결론", "결론, 선행연구와의 관계, 한계와 향후 연구", "18~20쪽"]].forEach(([no, t, d, pg], i) => { const y = 1.8 + i * 0.98;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.8, y, w: 0.75, h: 0.78, rectRadius: 0.08, fill: { color: C.navy }, line: { color: C.navy } });
     s.addText(no, { x: 0.8, y, w: 0.75, h: 0.78, fontFace: F, fontSize: 19, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0, isTextBox: true });
     s.addShape(pres.shapes.RECTANGLE, { x: 1.65, y, w: 10.85, h: 0.78, fill: { color: C.panel }, line: { color: C.panel } });
@@ -275,5 +275,126 @@ const P = { B1: 29, B2: 30, B3: 31, B4: 32, B5: 33 };
   lbox(s, 7.8, 3.95, 5.08, 2.9, "판정", ["유의하고 허용 범위를 넘으면 지지, 유의하나 범위 안이면 유의하나 작음, 반대로 유의하면 반대 방향", "유의수준 5%, 16개 조건의 반복 검정은 Holm 방법으로 보정", "2%p는 구간 밖 비율이 목표 20%에서 18~22%로 달라지는 크기"], 12);
   foot(s, 12, "3장 3.6, 표 3-4");
   s.addNotes("허용 범위는 실무에서 의미가 있다고 볼 가장 작은 차이로 실험 전에 정했다(Lakens 2017). 평가일이 많으면 의미 없는 작은 차이도 유의하게 나오기 때문이다. 합성 데이터는 시나리오와 실험 조건마다 6,000일을 평가하므로 캘리브레이션 오차의 표준오차가 약 0.5%p이고, 2%p는 그 네 배 가까이 된다. H2-5는 전환 빈도 L5가 실제보다 빈도를 두 배로 키운 단계라 L4와 평균을 냈다."); }
+
+// ---- 결과 장 도우미 ----
+function hdr(s, x, y, w, text, col) { col = col || C.navy;
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 0.4, fill: { color: col }, line: { color: col } });
+  s.addText(text, { x: x + 0.15, y, w: w - 0.3, h: 0.4, fontFace: F, fontSize: 13, bold: true, color: "FFFFFF", valign: "middle", margin: 0, isTextBox: true }); }
+function bl2(s, x, y, w, h, items, fs) { fs = fs || 12.5;
+  s.addText(items.flatMap((t, i) => para(t, w - 0.3, fs, { bullet: { indent: 13 }, paraSpaceAfter: 4 }, i === items.length - 1)), { x, y, w, h, fontFace: F, fontSize: fs, color: C.text, valign: "top", margin: 0, isTextBox: true }); }
+function hrow(s, x, y, w, h, label, text, verdict, col) {
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: C.panel }, line: { color: C.panel } });
+  s.addText(label, { x: x + 0.15, y, w: 1.45, h, fontFace: F, fontSize: 12.5, bold: true, color: C.navy, valign: "middle", margin: 0, isTextBox: true });
+  s.addText(para(text, w - 3.35, 12, {}, true), { x: x + 1.65, y, w: w - 3.35, h, fontFace: F, fontSize: 12, color: C.text, valign: "middle", margin: 0, isTextBox: true });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + w - 1.6, y: y + h / 2 - 0.2, w: 1.48, h: 0.4, rectRadius: 0.06, fill: { color: col }, line: { color: col } });
+  s.addText(verdict, { x: x + w - 1.6, y: y + h / 2 - 0.2, w: 1.48, h: 0.4, fontFace: F, fontSize: 11, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0, isTextBox: true }); }
+function srow(s, x, y, w, h, num, label, col) {
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: C.panel }, line: { color: C.panel } });
+  s.addText(num, { x: x + 0.1, y, w: 2.1, h, fontFace: F, fontSize: 22, bold: true, color: col || C.navy, align: "center", valign: "middle", margin: 0, isTextBox: true });
+  s.addText(para(label, w - 2.45, 12.5, {}, true), { x: x + 2.3, y, w: w - 2.45, h, fontFace: F, fontSize: 12.5, color: C.text, valign: "middle", margin: 0, isTextBox: true }); }
+function cap(s, x, y, w, text) { s.addText(para(text, w, 10.5, {}, true), { x, y, w, h: 0.45, fontFace: F, fontSize: 10.5, color: C.gray, valign: "top", margin: 0, isTextBox: true }); }
+
+// 13 RQ1
+{ const s = S(); head(s, ["RQ1. 캘리브레이션 오차와 분포 정확도", "실제 10종목에서 TSFM 16개 실험 조건 가운데 8개는 캘리브레이션 오차가 허용 범위(2%p)를 넘었다."], "실험 결과");
+  hdr(s, 0.45, 1.7, 6.1, "캘리브레이션 오차 (실제 10종목)");
+  fit(s, "figs/v6/fig4_2_실제오차.png", 0.45, 2.15, 6.1, 2.95);
+  bl2(s, 0.45, 5.18, 6.1, 1.0, ["8개 조건이 허용 범위 밖이며, 특성이 없는 L1에서도 8개였다.", "21일 입력은 덜 들어갔고, TimesFM 가격 252일은 지나치게 많이 들어갔다(+7.7%p)."], 12);
+  hdr(s, 6.78, 1.7, 6.1, "분포 정확도: RW 대비 분위수 손실 (H1)");
+  fit(s, "발표/v18/figs/s11_RW대비.png", 6.78, 2.15, 6.1, 2.95);
+  bl2(s, 6.78, 5.18, 6.1, 1.0, ["12개 조건에서 RW가 유의하게 나았다.", "TSFM이 나은 조건은 1개(0.9%)로 허용 범위(2%)보다 작아, H1은 지지되지 않았다."], 12);
+  band(s, 6.25, "RQ1 답: 80% 예측구간에 실제값이 80% 들어가지 않는 경우가 많았고, 분포 정확도도 RW보다 높지 않았다.");
+  foot(s, 13, "4장 4.1~4.3, 그림 4-1, 4-2, 표 4-1");
+  s.addNotes("L1(그림 4-1)에서는 오차가 Chronos-T5 가격 21일 −4.7%p부터 TimesFM 가격 252일 +7.6%p까지였다. 오라클 모형의 오차는 17개 시나리오에서 −0.7~+0.2%p로, 평가 절차는 맞다. Chronos-2는 L1과 실제 주식 모두 네 입력 조건이 허용 범위 안에 있었다. TimesFM은 같은 252일을 로그수익률로 넣으면 −1.2%p였으므로, 큰 오차는 가격을 넣었을 때만 나타났다. TSFM이 RW와 같은 수준에 이른 것은 252일을 로그수익률로 넣었을 때뿐이었다."); }
+
+// 14 RQ2 특성 강도
+{ const s = S(); head(s, ["RQ2. 금융 특성의 강도에 따른 변화", "예상과 달리 특성을 강하게 넣어도 대부분의 경우 캘리브레이션 오차는 크게 달라지지 않았다."], "실험 결과");
+  fit(s, "발표/v18/figs/s12_특성강도.png", 0.45, 1.75, 5.9, 3.95);
+  cap(s, 0.45, 5.85, 5.9, "점 하나가 TSFM 실험 조건 하나이다. 세로축은 가장 강한 L5와 특성이 없는 L1의 오차 차이이다.");
+  [["H2-1 군집", "덜 들어가는 방향이었지만, 허용 범위를 넘은 것은 2개 조건(−2.5, −2.0%p)뿐이었다.", "두 조건만 지지", C.blue],
+   ["H2-2 꼬리", "11개 조건에서 실제값이 더 들어갔고, 덜 들어간 조건은 없었다.", "반대 방향", C.red],
+   ["H2-3 전환 빈도", "7개 조건에서 실제값이 더 들어갔다(모두 2%p 미만).", "반대 방향", C.red],
+   ["H2-4 전환 크기", "어느 조건에서도 유의한 변화가 없었다.", "지지되지 않음", C.gray],
+   ["H2-5 특성 비교", "10개 조건에서 특성마다 달랐고, 모두 군집이 실제값을 가장 덜 담았다.", "지지", C.green]].forEach(([l, t, v, c], i) =>
+    hrow(s, 6.55, 1.75 + i * 1.03, 6.33, 0.93, l, t, v, c));
+  foot(s, 14, "5장 5.1, 5.2, 표 5-1, 5-2");
+  s.addNotes("H2-1~H2-4는 같은 번호의 시계열끼리 L1과 L5를 Wilcoxon 부호순위 검정으로 비교했다. 군집은 세 조건(Chronos-2 수익률 252일, TimesFM 가격 21일, Moirai 가격 252일)에서 같은 방향으로 유의했으나 2%p보다 작았다. H2-5는 L4와 L5의 평균으로 비교했으며, 2개 조건은 유의하나 2%p보다 작았고 4개 조건은 지지되지 않았다. 예: Chronos-2 가격 252일의 오차는 군집 −2.5%p, 꼬리 +2.9%p, 전환 빈도 +0.4%p, 전환 크기 −0.3%p였다."); }
+
+// 15 꼬리의 방향
+{ const s = S(); head(s, ["꼬리가 실제값을 더 담은 이유", "표준편차가 같다면 꼬리가 두꺼운 t분포는 정규분포보다 가운데에 더 많은 값을 둔다."], "실험 결과");
+  fit(s, "발표/v18/figs/s13_꼬리.png", 0.45, 1.75, 6.4, 3.55);
+  cap(s, 0.45, 5.4, 6.4, "표준편차가 같은 정규분포와 t분포(꼬리 L5). 회색은 정규분포로 만든 80% 예측구간이다.");
+  srow(s, 7.05, 1.75, 5.83, 0.95, "+6.6%p", "꼬리 L5의 자유도로 계산한 값: 정규분포 구간에 실제값이 더 들어오는 정도");
+  srow(s, 7.05, 2.8, 5.83, 0.95, "+6.8%p", "RW 252일의 변화: 정규분포로 구간을 만들어 계산값과 거의 같다.");
+  srow(s, 7.05, 3.85, 5.83, 0.95, "+0.2~+3.2%p", "TSFM 16개 조건의 변화: 계산값보다 작았다.", C.blue);
+  lbox(s, 7.05, 4.95, 5.83, 1.15, "국면 전환도 같은 방향", ["두 국면이 섞이면 시계열 전체로는 꼬리가 두꺼운 분포가 된다."], 12);
+  band(s, 6.25, "분포의 모양에서 온 결과이므로, 95%나 99% 같은 넓은 구간에서는 방향이 달라질 수 있다.");
+  foot(s, 15, "5장 5.1, 7장 7.4");
+  s.addNotes("정규분포로 80% 구간을 만들면, 표준편차를 정확히 알아도 데이터가 t분포이면 실제값이 80%보다 많이 들어온다. RW 252일의 오차는 국면 전환에서도 5.5~7.0%p 올랐다. 네 TSFM이 공통으로 내는 가장 넓은 구간이 80%여서 80% 구간만 평가했다."); }
+
+// 16 오차의 요인
+{ const s = S(); head(s, ["캘리브레이션 오차를 만든 요인", "합성 데이터와 실제 주식 모두에서 오차 차이의 90% 이상을 실험 조건이 차지하였다."], "실험 결과");
+  hdr(s, 0.45, 1.7, 6.1, "특성이 없는 L1과 실제 10종목의 캘리브레이션 오차");
+  fit(s, "figs/v6/fig5_1_L1과_실제.png", 0.45, 2.15, 6.1, 3.5);
+  bl2(s, 0.45, 5.7, 6.1, 0.5, ["19개 실험 조건에서 두 값의 차이는 평균 1.1%p, 상관계수는 0.90이었다."], 12);
+  hdr(s, 6.78, 1.7, 6.1, "오차의 차이를 요인별로 나눈 비율(%)");
+  table(s, [["데이터", "실험 조건", "시나리오·종목", "나머지"],
+    ["합성 데이터", "90.0", "7.3", "2.6"],
+    ["  TimesFM 가격 252일 제외", "76.3", "18.2", "5.5"],
+    ["실제 주식", "91.8", "0.7", "7.5"],
+    ["  TimesFM 가격 252일 제외", "83.4", "1.4", "15.2"]],
+    { x: 6.78, y: 2.2, w: 6.1, colW: [2.75, 1.15, 1.25, 0.95], fontSize: 12, center: [1, 2, 3], rowH: 0.5 });
+  bl2(s, 6.78, 5.0, 6.1, 1.2, ["시나리오(실제 주식은 종목)가 차지한 비율은 7.3%와 0.7%였다.", "가장 크게 벗어난 TimesFM 가격 252일을 빼도 실험 조건이 가장 컸다."], 12);
+  band(s, 6.25, "RQ2 답: 캘리브레이션 오차에 가장 큰 영향을 준 요인은 금융 특성보다 모델의 종류와 입력 설정이었다.");
+  foot(s, 16, "5장 5.3, 5.4, 그림 5-1, 표 5-3");
+  s.addNotes("가장 큰 차이는 RW 252일의 3.6%p였다. TimesFM 가격 252일은 L1에서 +7.6%p, 실제 주식에서 +7.7%p로 거의 같았고, 이를 빼면 상관계수는 0.79였다. 비율은 TSFM 16개 실험 조건의 캘리브레이션 오차를 이원 분산분석으로 나눈 값이며, 나머지에는 실험 조건과 시나리오의 조합 효과와 표본 변동이 함께 들어 있다."); }
+
+// 17 RQ3
+{ const s = S(); head(s, ["RQ3. 보정의 효과", "보정하면 모든 경우에 캘리브레이션 오차가 허용 범위 안으로 들어왔지만, 구간 폭은 대체로 넓어졌다."], "실험 결과");
+  fit(s, "figs/v6/fig6_1_보정전후_오차.png", 0.45, 1.7, 6.4, 4.45);
+  lbox(s, 7.05, 1.75, 5.83, 2.05, "캘리브레이션 오차 (H3)", ["보정 후 합성 데이터 −0.2~+0.7%p, 실제 주식 −0.1~+0.3%p", "모든 경우 90% 신뢰구간이 허용 범위 안이어서, H3은 지지되었다.", "보정 전 오차의 방향과 관계없이 0 근처로 모였다."], 12);
+  lbox(s, 7.05, 3.95, 5.83, 2.15, "구간 폭 (합성 데이터, 오라클 모형 구간 대비)", ["보정 후 구간은 오라클 모형 구간보다 5~48% 넓었다.", "252일 입력 1.05~1.24배, 21일 입력 1.14~1.48배", "오라클 모형도 보정하면 1.05~1.09배로, 지난 기록만으로 구간을 맞추는 기본 비용이다."], 12);
+  band(s, 6.25, "RQ3 답: 보정하면 캘리브레이션 오차는 허용 범위 안으로 줄지만, 구간 폭은 대체로 넓어진다.");
+  foot(s, 17, "6장 6.1, 6.2, 그림 6-1, 표 6-1");
+  s.addNotes("왼쪽 그림의 빈 점은 보정 전, 찬 점은 보정 후이다. (가)는 합성 데이터 L1, (나)는 실제 10종목이다. 원래 구간과 비교하면, 오차가 작던 Chronos-2는 0.99~1.18배로 적게 바뀌었고, 덜 들어가던 21일 입력과 Chronos-T5 가격 입력은 1.1~1.3배로 넓어졌다. 지나치게 많이 들어가던 TimesFM 가격 252일은 0.81~0.92배로 좁아졌다. GARCH-t는 추정에 실패한 2건이 평균 폭을 왜곡해 폭 표에서 뺐다."); }
+
+// 18 결론
+{ const s = S(); head(s, "결론", "결론");
+  table(s, [["연구 질문", "답", "가설 판정"],
+    ["RQ1. 80% 예측구간에 실제값이 80% 들어가는가?", "L1과 실제 10종목 모두 16개 실험 조건 가운데 8개가 허용 범위 밖", "H1 지지되지 않음(12개 조건에서 RW가 나음)"],
+    ["RQ2. 캘리브레이션 오차를 키우는 요인은 무엇인가?", "금융 특성보다 모델의 종류와 입력 설정(오차 차이의 90% 이상)", "H2-1 두 조건에서만 지지, H2-2·H2-3 반대 방향, H2-4 지지되지 않음, H2-5 지지"],
+    ["RQ3. 보정하면 오차가 줄고 구간 폭은 좁아지는가?", "오차는 모든 경우 허용 범위 안, 구간 폭은 오라클 모형보다 5~48% 넓음", "H3 지지"]],
+    { x: 0.45, y: 1.75, w: 12.43, colW: [3.9, 4.6, 3.93], fontSize: 12.5, boldFirst: true, rowH: [0.42, 0.85, 0.95, 0.85] });
+  lbox(s, 0.45, 5.0, 12.43, 1.85, "실무적 의미", ["TSFM의 예측구간을 쓰려면 보정을 함께 적용해야 한다.", "보정은 구간의 폭만 조정할 뿐 예측 자체를 낫게 하지 않으므로, 보정한 TSFM의 구간을 쓰기 전에 더 단순한 RW로도 충분한지 비교해 보아야 한다.", "적응형 콘포멀 예측은 모델을 바꾸지 않으므로, 앞으로 나올 TSFM에도 같은 방식으로 적용할 수 있다."], 12.5);
+  foot(s, 18, "7장 7.1, 7.3, 표 7-1"); }
+
+// 19 선행연구와의 관계
+{ const s = S(); head(s, ["선행연구와의 관계", "본 연구의 결과를 앞에서 비교한 관련 연구의 결과와 맞추어 보았다."], "결론");
+  table(s, [["관련 연구", "관련 연구의 결과", "본 연구의 결과", "관계"],
+    ["TSFM의 금융 수익률 점 예측 평가\n(Re(Visiting), Pretrained TSFMs)", "제로샷 TSFM이 단순한 기준보다 낫지 않았다.", "예측 분포 전체의 정확도도 RW보다 높지 않았다.", "같은 방향\n점 예측에서 분포로 넓힘"],
+    ["금융 구조별 합성 데이터 진단\n(FinStressTS)", "구조에 따라 모델 간 우열이 달라졌다.", "특성마다 오차는 달랐지만, 실험 조건 사이의 차이보다 훨씬 작았다.", "강조점이 다름\n모델과 지표가 다름"],
+    ["적응형 콘포멀 예측", "분포가 바뀌어도 구간 밖 비율의 장기 평균이 목표에 가까워지도록 설계되었다.", "모든 경우에 캘리브레이션 오차가 허용 범위 안으로 들어왔다.", "같은 성질"]],
+    { x: 0.45, y: 1.75, w: 12.43, colW: [3.3, 3.4, 3.4, 2.33], fontSize: 12.5, boldFirst: true, rowH: [0.42, 1.05, 1.05, 1.05] });
+  lbox(s, 0.45, 5.6, 12.43, 1.25, "모델과 지표의 차이", ["FinStressTS는 합성 데이터로 처음부터 학습한 모델을 CRPS로, 본 연구는 학습 없이 쓰는 TSFM의 80% 예측구간을 캘리브레이션 오차로 평가했다."], 12);
+  foot(s, 19, "7장 7.2");
+  s.addNotes("Re(Visiting)은 94개 국가와 지역의 일별 초과수익률에서 제로샷 Chronos와 TimesFM의 표본 외 R²가 음수였다고 보고했다. Pretrained TSFMs는 본 연구와 같은 미국 5종목과 TSFM 구성에서 랜덤워크보다 유의하게 나은 경우가 두 건뿐이었다고 보고했다. 본 연구에서 꼬리와 전환 빈도가 실제값을 더 담게 한 것은 분포 모양의 효과이므로, 지표와 구간 수준이 다르면 특성의 영향도 다르게 나타날 수 있다."); }
+
+// 20 한계와 향후 연구
+{ const s = S(); head(s, "한계와 향후 연구", "결론");
+  table(s, [["한계", "향후 연구"],
+    ["금융 특성을 하나씩만 넣어, 특성 사이의 상호작용은 확인하지 못했다.", "여러 특성을 함께 넣은 합성 데이터로 상호작용의 영향을 확인한다."],
+    ["입력은 종가 하나뿐이다.", "거래량과 변동성 지표 같은 외부 변수를 넣어 분포 정확도가 RW를 넘는지 확인한다."],
+    ["미국과 한국의 대형주 10종목에서 다음 날 예측만 평가했다.", "다른 자산과 시장, 여러 날 뒤의 예측으로 대상을 넓힌다."],
+    ["평가 단위와 초기화 기간의 길이를 바꾼 분석은 하지 않았다.", "길이를 바꾸어 보정이 안정되는 데 필요한 기간을 확인한다."],
+    ["80% 예측구간만 평가했다.", "극단 분위수를 내는 모델로 95%, 99% 구간에서 금융 특성의 영향을 확인한다."]],
+    { x: 0.45, y: 1.75, w: 12.43, colW: [6.0, 6.43], fontSize: 13, rowH: [0.45, 0.85, 0.85, 0.85, 0.85, 0.85] });
+  foot(s, 20, "7장 7.4, 7.5");
+  s.addNotes("실제 주식의 오차가 L1과 가까웠으므로 특성이 섞여도 결론이 크게 바뀌지는 않을 것으로 보이지만, 상호작용은 확인하지 못했다. 초기화 기간이 짧으면 보정에 쓸 기록이 적어 결과가 달라질 수 있다. 80%는 네 TSFM이 공통으로 내는 가장 넓은 구간이다."); }
+
+// 21 질의응답
+{ const s = S(); s.background = { color: "FFFFFF" };
+  s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: 0.28, h: 7.5, fill: { color: C.navy }, line: { color: C.navy } });
+  s.addText("감사합니다", { x: 1.0, y: 2.6, w: 11, h: 1.0, fontFace: F, fontSize: 36, bold: true, color: C.navy, margin: 0, isTextBox: true });
+  s.addShape(pres.shapes.LINE, { x: 1.0, y: 3.75, w: 2.2, h: 0, line: { color: C.navy, width: 2 } });
+  s.addText("질의응답", { x: 1.0, y: 4.0, w: 8, h: 0.5, fontFace: F, fontSize: 18, color: C.gray, margin: 0, isTextBox: true }); }
 
 pres.writeFile({ fileName: OUT }).then(f => { console.log("wrote", f); const cp = require("child_process"); cp.execSync(`python3 gen/deck/korean_wrap.py "${OUT}"`, { stdio: "inherit" }); try { cp.execSync(`zip -dq "${OUT}" "*/"`); } catch (e) {} });
