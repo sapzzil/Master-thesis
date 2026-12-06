@@ -15,6 +15,13 @@ with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED)
                 if "eaLnBrk=" in tag: return re.sub(r'eaLnBrk="\d"', 'eaLnBrk="0"', tag)
                 return tag.replace("<a:pPr", '<a:pPr eaLnBrk="0"', 1)
             s = re.sub(r"<a:pPr\b[^>]*?/?>", fix_ppr, s)
+            # ⏎ 표시를 소프트 줄바꿈(<a:br>)으로: 같은 rPr로 run을 나눈다
+            def br(m):
+                rpr, txt = m.group(1), m.group(2)
+                parts = txt.split("⏎")
+                rp = rpr if rpr else ""
+                return ("</a:t></a:r><a:br>" + rp + "</a:br><a:r>" + rp + "<a:t>").join(parts).join(["<a:r>" + rp + "<a:t>", "</a:t></a:r>"])
+            s = re.sub(r"<a:r>(<a:rPr\b[^>]*?(?:/>|>(?:(?!</a:rPr>|<a:r>).)*</a:rPr>))?<a:t>([^<]*⏎[^<]*)</a:t></a:r>", br, s, flags=re.S)
             # pPr가 없는 문단에 추가
             s, k = re.subn(r"<a:p>(?!<a:pPr)", '<a:p><a:pPr eaLnBrk="0"/>', s)
             n += k
