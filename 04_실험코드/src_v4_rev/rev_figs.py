@@ -13,24 +13,27 @@ MC = {"chronos_t5_base": "#2a6f97", "chronos2": "#e07a1f", "timesfm25": "#3a9d5d
 GRAY, BLUE, ORANGE, BAND = "#9a9a9a", "#1f5fa8", "#d9822b", "#e9edf2"
 lab = lambda r: f"{MN[r.model]} L{r.L} {'가격' if r.input=='price' else '수익률'}"
 
-# 1. ablation
-V = [("raw", "보정 전"), ("cqr_split", "CQR\n고정"), ("cqrr_split", "CQR-r\n고정"), ("cqr_online", "CQR\n누적"),
-     ("cqrr_online", "CQR-r\n누적"), ("cqr_aci", "CQR\n누적+ACI"), ("cqrr_aci", "CQR-r\n누적+ACI")]
+# 1. ablation: 갱신 방식(묶음) × 정규화 유무(색)
+G = [("보정 전", [("raw", None)]), ("기록 20일 고정", [("cqr_split", 0), ("cqrr_split", 1)]),
+     ("기록 매일 추가", [("cqr_online", 0), ("cqrr_online", 1)]), ("매일 추가 + ACI", [("cqr_aci", 0), ("cqrr_aci", 1)])]
+CC = {None: GRAY, 0: "#8fb3d9", 1: BLUE}
 fig, axs = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
 rng = np.random.default_rng(0)
-for ax, f, ttl in [(axs[0], "A_real.csv", "실제 주식 (TSFM 16개 조건)"), (axs[1], "A_synth.csv", "합성 데이터 (TSFM 272개 조건)")]:
+for ax, f, ttl in [(axs[0], "A_real.csv", "실제 주식"), (axs[1], "A_synth.csv", "합성 데이터")]:
     d = pd.read_csv(f"{R}/{f}"); d = d[d.model.isin(T)]
     ax.axhspan(-2, 2, color=BAND, zorder=0); ax.axhline(0, color="#777", lw=.8)
-    for i, (v, _) in enumerate(V):
-        x = d[d.variant == v]
-        c = GRAY if v == "raw" else (BLUE if v == "cqrr_aci" else "#5a7fa8")
-        ax.scatter(i + rng.uniform(-.25, .25, len(x)), x.err_pp, s=10 if len(x) > 50 else 22, color=c, alpha=.55 if len(x) > 50 else .85, lw=0)
-        ax.text(i, 8.9, f"{int(x.within.sum())}/{len(x)}", ha="center", fontsize=9, fontweight="bold" if v == "cqrr_aci" else None)
-    ax.set_xticks(range(len(V))); ax.set_xticklabels([l for _, l in V], fontsize=8.5); ax.set_title(ttl)
-    for b in (2.5, 4.5): ax.axvline(b, color="#ccc", lw=.8, ls=":")
-axs[0].set_ylabel("포함률 오차 (%p, 목표 80%)"); axs[0].set_ylim(-6.5, 9.8)
-axs[1].text(6.45, 2.15, "허용 범위 ±2%p", fontsize=8, color="#666", ha="right")
-fig.suptitle("그림 A. 보정 구성요소별 포함률 오차 (위 숫자: 허용 범위 안 조건 수)", x=.01, ha="left", fontsize=11)
+    for i, (gname, vs) in enumerate(G):
+        for v, nz in vs:
+            x = d[d.variant == v]; off = 0 if nz is None else (-.19 if nz == 0 else .19)
+            big = len(x) > 50
+            ax.scatter(i + off + rng.uniform(-.13, .13, len(x)), x.err_pp, s=8 if big else 20, color=CC[nz], alpha=.6 if big else .9, lw=0)
+    ax.set_xticks(range(len(G))); ax.set_xticklabels([g for g, _ in G], fontsize=9); ax.set_title(ttl)
+    for bnd in (.5, 1.5, 2.5): ax.axvline(bnd, color="#ddd", lw=.8)
+axs[0].set_ylabel("포함률 오차 (%p, 목표 80%)"); axs[0].set_ylim(-6.5, 9)
+for nz, nm in [(0, "CQR (폭 정규화 없음)"), (1, "CQR-r (폭 정규화)")]: axs[0].scatter([], [], color=CC[nz], label=nm, s=25)
+axs[0].legend(frameon=False, fontsize=8.5, loc="upper right")
+axs[1].text(3.45, 2.15, "허용 범위 ±2%p", fontsize=8, color="#666", ha="right")
+fig.suptitle("그림 A. 보정 방식별 포함률 오차 (점 하나 = 조건 하나)", x=.01, ha="left", fontsize=11)
 fig.tight_layout(); fig.savefig(f"{O}/A_ablation.png"); plt.close()
 
 # 2. 폭 vs 구간점수
