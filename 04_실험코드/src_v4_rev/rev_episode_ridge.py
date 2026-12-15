@@ -32,6 +32,6 @@ for j, (ds, ttl) in enumerate([("real", "")]):
 axs[0, 0].set_ylim(-.37, .37); axs[-1, 0].set_xlim(49, 100)
 for ax in axs[-1]: ax.set_xlabel("평가 기간 60일 동안 실제값이 구간 안에 든 날의 비율 (%)")
 h = [plt.Line2D([], [], color="#8a8a8a", lw=6), plt.Line2D([], [], color="#8fb3d9", lw=6), plt.Line2D([], [], color="#1f5fa8", lw=6), plt.Line2D([], [], color="#c0392b", ls="--")]
-fig.legend(h, ["보정 전", "CQR, 폭 정규화 없음 (가로선 위)", "CQR-r, 폭 정규화 (가로선 아래)", "구간이 정확할 때 기대되는 분포 (정규분포, 평균 80%, 표준편차 5.2%p)"], loc="upper left", bbox_to_anchor=(0.01, 0.935), ncol=2, frameon=False, fontsize=8.5)
+fig.legend(h, ["보정 전", "CQR, 폭 정규화 없음 (가로선 위)", "CQR-r, 폭 정규화 (가로선 아래)", "정규분포"], loc="upper left", bbox_to_anchor=(0.01, 0.935), ncol=2, frameon=False, fontsize=8.5)
 fig.suptitle("그림 A. 실제 주식 평가 기간(60일)별 포함률의 분포 (평가 기간 4,720개)\n세로 높이 = 그 포함률이 나온 평가 기간의 비율, 50% 미만은 왼쪽 끝 칸에 합침", x=.01, ha="left", fontsize=11, va="top", y=.995)
 fig.tight_layout(rect=(0, 0, 1, .88)); fig.savefig(FIG); plt.close()
