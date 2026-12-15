@@ -2,7 +2,7 @@
 import sys, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
-from scipy.stats import binom
+from scipy.stats import norm
 CSV, FIG = sys.argv[1:3]
 for f in fm.findSystemFonts():
     if "NotoSansCJK-Regular" in f: fm.fontManager.addfont(f)
@@ -13,9 +13,9 @@ ROWS = [("보정 전", [("raw", "#8a8a8a", "")]),
         ("분할 방식\n(처음 20일 고정)", [("cqr_split", "#8fb3d9", "CQR"), ("cqrr_split", "#1f5fa8", "CQR-r")]),
         ("순차 방식\n(매일 기록 추가)", [("cqr_online", "#8fb3d9", "CQR"), ("cqrr_online", "#1f5fa8", "CQR-r")]),
         ("순차 방식 + ACI", [("cqr_aci", "#8fb3d9", "CQR"), ("cqrr_aci", "#1f5fa8", "CQR-r")])]
-k = np.arange(61); xs = k / 60 * 100; ref = binom.pmf(k, 60, .8)
+k = np.arange(61); xs = k / 60 * 100; SD = (0.8 * 0.2 / 60) ** .5 * 100; ref = norm.pdf(xs, 80, SD) * (100 / 60)  # 칸 너비(1/60)에 맞춘 정규분포
 fig, axs = plt.subplots(len(ROWS), 2, figsize=(11.5, 8.4), sharex=True, sharey=True)
-for j, (ds, ttl) in enumerate([("real", "실제 주식 (묶음 4,720개)"), ("synth", "합성 데이터 (묶음 27,200개)")]):
+for j, (ds, ttl) in enumerate([("real", "실제 주식 (평가 기간 4,720개)"), ("synth", "합성 데이터 (평가 기간 27,200개)")]):
     for i, (nm, vs) in enumerate(ROWS):
         ax = axs[i, j]; ax.axvspan(76.7, 83.3, color="#eef1f5", zorder=0); ax.axvline(80, color="#777", lw=.8); ax.axhline(0, color="#333", lw=.8)
         for v, col, lab in vs:
@@ -30,8 +30,8 @@ for j, (ds, ttl) in enumerate([("real", "실제 주식 (묶음 4,720개)"), ("sy
         ax.set_yticks([])
         if i == 0: ax.set_title(ttl, fontsize=10.5)
 axs[0, 0].set_ylim(-.37, .37); axs[-1, 0].set_xlim(30, 100)
-for ax in axs[-1]: ax.set_xlabel("80일 묶음(평가 60일)의 포함률 (%)")
+for ax in axs[-1]: ax.set_xlabel("평가 기간 60일 동안 실제값이 구간 안에 든 날의 비율 (%)")
 h = [plt.Line2D([], [], color="#8a8a8a", lw=6), plt.Line2D([], [], color="#8fb3d9", lw=6), plt.Line2D([], [], color="#1f5fa8", lw=6), plt.Line2D([], [], color="#c0392b", ls="--")]
-fig.legend(h, ["보정 전", "CQR, 폭 정규화 없음 (가로선 위)", "CQR-r, 폭 정규화 (가로선 아래)", "구간이 정확할 때 기대되는 분포 (이항분포)"], loc="upper right", ncol=2, frameon=False, fontsize=8.5)
-fig.suptitle("그림 A. 60일마다 끊어 본 포함률의 분포", x=.01, ha="left", fontsize=11)
+fig.legend(h, ["보정 전", "CQR, 폭 정규화 없음 (가로선 위)", "CQR-r, 폭 정규화 (가로선 아래)", "구간이 정확할 때 기대되는 분포 (정규분포, 평균 80%, 표준편차 5.2%p)"], loc="upper right", ncol=2, frameon=False, fontsize=8.5)
+fig.suptitle("그림 A. 평가 기간(60일)별 포함률의 분포\n세로 높이 = 그 포함률이 나온 평가 기간의 비율", x=.01, ha="left", fontsize=11, va="top", y=.995)
 fig.tight_layout(rect=(0, 0, 1, .95)); fig.savefig(FIG); plt.close()
