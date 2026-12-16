@@ -38,11 +38,6 @@ REFS = {
  "efron1979": "B. Efron, \"Bootstrap methods: Another look at the jackknife,\" The Annals of Statistics, vol. 7, no. 1, pp. 1–26, 1979.",
  "lakens2017": "D. Lakens, \"Equivalence tests: A practical primer for t tests, correlations, and meta-analyses,\" Social Psychological and Personality Science, vol. 8, no. 4, pp. 355–362, 2017.",
  "hwang2006": "S. Hwang and P. L. Valls Pereira, \"Small sample properties of GARCH estimates and persistence,\" The European Journal of Finance, vol. 12, no. 6–7, pp. 473–494, 2006.",
- "ding2025": "X. Ding, A. Mittal, and A. Gopal, \"DELPHYNE: A pre-trained model for general and financial time series,\" arXiv:2506.06288, 2025.",
- "jheng2026": "S.-L. Jheng, R. Tak, Ș. Găman, M. Mazurencu-Marinescu-Pele, and D. T. Pele, \"Can foundation models manage risk? Zero-shot VaR and ES forecasting with conformal calibration in CEE markets,\" Economic Computation and Economic Cybernetics Studies and Research, vol. 60, no. 2, pp. 268–, 2026. doi:10.24818/18423264/60.2.26.14.",
- "chitransh2026": "Y. Chitransh, \"Regime-conditional miscalibration of Chronos-2 in Indian equity forecasting: A calibration audit with conformal correction,\" SSRN 7300198, 2026. doi:10.2139/ssrn.7300198.",
- "almashumah2026": "F. Al-Ma'shumah and Y. Dani, \"Conformal prediction intervals for daily equity returns under volatility regimes,\" Jurnal Buana Informatika, vol. 17, no. 2, pp. 127–146, 2026. doi:10.24002/jbi.v17i2.15190.",
- "gneiting2007b": "T. Gneiting and A. E. Raftery, \"Strictly proper scoring rules, prediction, and estimation,\" Journal of the American Statistical Association, vol. 102, no. 477, pp. 359–378, 2007.",
 }
 PAT = re.compile(r"\[(@[\w]+(?:;\s*@[\w]+)*)\]")
 
