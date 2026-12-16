@@ -1,0 +1,787 @@
+ Regime-Conditional Miscalibration of Chronos-2 in
+Indian Equity Forecasting: A Calibration Audit with
+               Conformal Correction
+                                          Yash Chitransh1
+              1
+                  Department of Mathematics, National Institute of Technology Warangal
+
+                                          August 12, 2026
+
+
+                                              Abstract
+         Time series foundation models such as Chronos-2 promise strong zero-shot forecasting
+     performance, but whether their uncertainty estimates are trustworthy on non-stationary,
+     regime-shifting financial data is underexamined. We audit Chronos-2’s probabilistic calibra-
+     tion on two major Indian equity indices, Sensex and Nifty, using a rolling-window forecast
+     setup (352 and 403 evaluation windows respectively). We find that the model’s stated 80%
+     prediction interval is well calibrated one day ahead (80.7% empirical coverage) but drops to
+     approximately 74% coverage from day 2 onward and remains flat there rather than degrading
+     gradually, indicating persistent overconfidence beyond the first forecast step. Stratifying by
+     volatility regime reveals that this miscalibration is not uniform: low-volatility periods are
+     better calibrated at short horizons, but this reverses by the end of the 30-day horizon, where
+     high-volatility periods achieve better coverage, a pattern that replicates on both indices.
+     The reversal is closely associated with interval width—Chronos-2 outputs substantially
+     wider intervals during high-volatility periods, providing a plausible mechanism for why this
+     extra width disproportionately benefits coverage at longer horizons. To test whether this
+     reversal is specific to Chronos-2 or a general property of forecasting Sensex, we benchmark
+     against a classical SARIMAX baseline: SARIMAX is more overconfident than Chronos-2
+     at every horizon and shows low-volatility coverage exceeding high-volatility coverage at
+     all 30 horizons with no reversal, consistent with its comparatively modest interval-width
+     response to volatility regime relative to Chronos-2’s, though the sample size here is too
+     small to call this gap significant. We propose a regime-conditional calibration audit with
+     pooled conformal correction, combining fixed and adaptive conformal prediction, stating the
+     coverage guarantees each method relies on and validating the regime effect via bootstrap
+     resampling; applying it improves day-16 coverage from 75.2% to 78.0% (fixed) and 78.7%
+     (adaptive) against an 80% target, at a modest cost in interval width. While we also propose
+     and test a pooled (non-regime-specific) conformal correction as a preliminary secondary
+     contribution, the paper’s central finding is the regime-conditional reversal in calibration
+     itself, which we establish independently of any correction method. Together, these results
+     indicate that foundation model calibration in financial forecasting is jointly regime- and
+     horizon-dependent, a consideration that matters for any downstream use in financial risk
+     management.
+
+
+1    Introduction
+Time series foundation models pretrained on broad, cross-domain corpora – such as Chronos and
+its successors – have shown strong zero-shot forecasting accuracy across a wide range of domains
+without any task-specific fine-tuning. This has generated interest in applying them directly to
+financial forecasting, where building and maintaining bespoke models for every asset or market
+is costly. However, forecasting accuracy alone is not sufficient for financial decision-making: risk
+
+
+                                                   1
+management, position sizing, and portfolio construction all depend on the model’s uncertainty
+estimates being trustworthy, not just its point predictions being accurate.
+
+  Calibration – the property that a model’s stated confidence intervals contain the true outcome at
+the stated rate – is a distinct question from point-forecast accuracy, and one that is comparatively
+underexamined for time series foundation models (TSFMs), particularly in financial domains
+characterized by volatility clustering and regime shifts. A model can be highly accurate on
+average while still being systematically overconfident or underconfident in its intervals, which is
+precisely the failure mode that matters for risk-sensitive applications.
+
+   Equity indices are a natural but demanding testbed for this question. Unlike many domains
+where time series foundation models have been evaluated, index returns are driven by a mix of
+fundamentally unpredictable short-horizon price movements and persistent volatility clustering,
+where the magnitude of recent price swings is informative about the magnitude of near-future
+ones even when their direction is not. A forecasting model’s point predictions can therefore
+look reasonable on average while its uncertainty estimates fail to track this clustering behavior –
+understating risk in turbulent periods, overstating it in calm ones, or both at different horizons.
+Classical time series models such as ARIMA and its variants have long been used for this kind of
+forecasting by fitting parameters directly to a single series’ historical behavior, which motivates
+asking whether a foundation model’s implicitly learned uncertainty behaves comparably once
+that behavior is put under scrutiny. This makes equity indices a natural domain in which to
+examine that question directly.
+
+  The choice of market matters for this question. Most existing TSFM calibration work evaluates
+on developed-market indices (S&P 500, Nasdaq-100) or on stable, low-noise domains such as
+energy grids. Indian equity indices offer a meaningfully different regime environment: Sensex and
+Nifty combine higher retail participation than most developed markets, sharper currency-linked
+shocks (given the rupee’s history of episodic depreciation against the dollar), and volatility
+clustering patterns shaped by a regulatory and macroeconomic backdrop distinct from U.S. or
+European indices. A model’s calibration behavior learned or exhibited on developed-market data
+need not transfer to this setting, which makes it a useful stress test for whether TSFM uncertainty
+estimates generalize across market structure rather than being incidentally well-behaved on the
+specific indices most commonly used for evaluation.
+
+1.1   Related Work
+Conformal prediction fundamentals. Split conformal prediction provides distribution-free,
+finite-sample coverage guarantees under an exchangeability assumption [2]. Gibbs and Candès
+[6] relax this assumption for non-stationary settings via adaptive conformal inference, which
+updates the target miscoverage rate online based on recent coverage performance – the approach
+we build on in this work.
+
+Conformal prediction for financial time series. Regime-awareness in financial conformal
+calibration is an active area. Schmitt [9] proposes regime-weighted conformal calibration for
+non-stationary portfolio Value-at-Risk, combining recency and regime-similarity weighting under
+smoothly drifting regimes; unlike our setting, this work proposes a new weighting scheme rather
+than auditing an existing pretrained model’s native calibration, and does not evaluate a time
+series foundation model. Heurich et al. [7] introduce a regime-aware retrieval method for
+adaptive conformal time series prediction that explicitly separates drifting error distributions
+from distinct error regimes; their contribution is a retrieval mechanism for the correction stage
+itself, whereas our regime analysis is diagnostic — we characterize where a foundation model’s
+
+
+                                                 2
+baseline calibration breaks down before any correction is applied. Aich et al. [1] propose a
+distribution-free temporal conformal prediction framework for adaptive financial risk forecasting,
+evaluated on general financial time series without a foundation-model baseline or a classical-model
+comparison. These works establish that volatility-regime-conditional calibration is both a real
+phenomenon and a tractable target for correction in financial markets, but do not evaluate time
+series foundation models specifically, do not benchmark against a classical baseline to isolate
+whether an observed regime effect is model-specific or generic to financial series, and do not
+evaluate on Indian equity indices.
+
+Bayesian approaches to deep learning uncertainty. A separate line of work estimates
+predictive uncertainty in deep models directly, rather than via post-hoc calibration of an existing
+forecast. Monte Carlo dropout approximates Bayesian inference by keeping dropout active at
+inference time and treating the resulting prediction variance across stochastic forward passes
+as an uncertainty estimate [5]; deep ensembles instead train multiple independently initialized
+networks and use their disagreement as an uncertainty signal [8]; more recent work extends
+Bayesian inference to large pretrained models efficiently via low-rank posterior approximations
+over adapter weights [11, 10]. These methods share a common property that distinguishes them
+from conformal prediction: their uncertainty estimates are only as reliable as the correctness
+of the underlying probabilistic model and prior, and they generally lack finite-sample coverage
+guarantees under distribution shift. Since our goal is to audit — not replace — a black-box
+pretrained foundation model’s existing quantile outputs, and to do so without assuming those
+outputs derive from a well-specified probabilistic model, we adopt the distribution-free conformal
+framework rather than a Bayesian one; a Bayesian reformulation of Chronos-2’s forecasting head
+is a possible direction for future work but is out of scope here.
+
+Time series foundation models. Chronos-2 [3] extends the original Chronos line of pretrained
+time series models to univariate, multivariate, and covariate-informed zero-shot forecasting via a
+group attention mechanism for in-context learning. Chronos and related zero-shot foundation
+models have been evaluated for financial forecasting accuracy: prior work comparing zero-
+shot and fine-tuned Chronos against classical and deep learning baselines on Nasdaq-100 and
+S&P 500 data found zero-shot Chronos statistically comparable to top traditional methods
+on accuracy, though weaker on simulated trading performance. Separately, finance-specific
+foundation models pretrained directly on financial candlestick data have been proposed as an
+alternative to general-purpose TSFMs, and recent work has begun using Chronos-2 specifically
+for multivariate financial forecasting, finding that multivariate inputs improve accuracy over
+univariate baselines on equities and interest rates [4]. Existing evaluations of Chronos-2’s
+calibration specifically, as opposed to point accuracy, have largely focused on stable domains
+such as energy grid operations, where the model was found to be slightly conservative under a
+fixed nominal coverage level. While recent work has begun evaluating Chronos-family models for
+financial forecasting accuracy, probabilistic calibration under volatility-regime variation remains
+comparatively less studied.
+
+1.2   Motivation and Research Gaps
+Four gaps motivate this work. First, calibration evaluations of TSFMs that do exist typically
+report a single aggregate coverage number, which can mask systematic structure in where a
+model is miscalibrated – across forecast horizon, across market regime, or both jointly. Second,
+no existing study, to our knowledge, examines whether a general-purpose (non-finance-pretrained)
+TSFM’s calibration is conditional on volatility regime specifically in the context of Indian equity
+markets, which combine emerging-market volatility characteristics with comparatively less prior
+TSFM evaluation than major developed-market indices. Third, existing regime-aware conformal
+
+
+                                                3
+correction methods for finance are not evaluated against a TSFM baseline, leaving open how much
+of the coverage gap a standard correction can close, and whether an adaptive (non-exchangeable)
+correction is actually necessary in this setting or whether a fixed correction suffices. Fourth,
+without a comparison against a classical forecasting baseline, it is unclear whether any regime-
+conditional miscalibration pattern found is a property of the TSFM specifically or of financial
+time series generally – a gap we close directly in Section 5.4.
+
+1.3    Our Contribution
+This work addresses the gaps above with the following contributions:
+    1. We document Chronos-2’s baseline calibration across forecast horizons on both indices,
+       showing that stated 80% prediction intervals are accurate only at the shortest horizon and
+       then settle into a persistent overconfidence regime.
+    2. We show that this miscalibration is regime-conditional: splitting evaluation windows by
+       volatility regime reveals a reversal in which regime is better calibrated, depending on
+       forecast horizon, a pattern that replicates across both indices and correlates between them.
+    3. We propose a regime-conditional calibration audit with pooled conformal correction (Section
+       3), combining fixed and adaptive conformal prediction, and state the coverage guarantees
+       each stage relies on (Section 4).
+    4. We validate the regime-conditional effect via bootstrap resampling and empirically compare
+       fixed against adaptive correction, honestly reporting an inconclusive result on regime-shift
+       recovery speed given limited transition data.
+    5. We benchmark Chronos-2 against a classical SARIMAX baseline on Sensex, showing that
+       the regime-conditional reversal is not observed for our SARIMAX specification: SARIMAX
+       shows no such reversal, with low-volatility coverage remaining higher than high-volatility
+       coverage at every horizon, and we trace this to a difference in magnitude, rather than
+       direction, of the two models’ interval-width response to volatility regime.
+    We emphasize the relative weight of these contributions: 1–2 constitute the paper’s main
+empirical finding, established purely through diagnostic audit and requiring no correction
+method to hold. Contributions 3–5 (the pooled conformal correction pipeline and its SARIMAX
+comparison) are secondary and more preliminary, evaluated on a comparatively small test set
+(141 windows); we report them as a proof-of-concept extension rather than a fully validated
+correction method.
+
+
+2     Preliminaries
+We first fix notation and recall the two calibration diagnostics and the two correction methods
+used throughout this paper.
+
+Forecast setup. At each origin time t, the model produces, for each horizon h ∈ {1, . . . , H},
+a predictive quantile forecast: a lower quantile Lt,h (10th percentile) and upper quantile Ut,h
+(90th percentile), forming a nominal (1 − α) prediction interval [Lt,h , Ut,h ] with α = 0.2. Let yt,h
+denote the realized value at horizon h from origin t.
+Definition 1 (Empirical Coverage). For a set of evaluation windows T , the empirical coverage
+at horizon h is
+                           dh = 1
+                                        X
+                           Cov             1{yt,h ∈ [Lt,h , Ut,h ]}.
+                                   |T |
+                                            t∈T
+                                           d h ≈ 1 − α.
+A model is well-calibrated at horizon h if Cov
+
+                                                  4
+Definition 2 (Quantile-Interpolated PIT Proxy). Let Ft,h denote the model’s predictive CDF
+at origin t, horizon h. The ideal PIT value is
+
+                                        PITt,h = Ft,h (yt,h ).
+
+Chronos-2’s predict-quantiles interface returns a finite grid of predictive quantiles (11 levels, 0.05
+to 0.95) rather than an explicit CDF, so we approximate PITt,h by linearly interpolating the
+realized value yt,h against this quantile grid. We refer to this diagnostic as a quantile-interpolated
+PIT proxy rather than an exact PIT, since the interpolation is only an approximation to the
+true inverse-CDF relationship and values realized outside the outermost quantiles are clipped
+rather than extrapolated. Under a correctly specified predictive distribution, this proxy should
+still be approximately marginally Uniform(0, 1); we do not assume independence across t, given
+the temporal dependence induced by our rolling-window construction (Section 4.1). Systematic
+departures from uniformity indicate miscalibration, and the shape of the departure indicates its
+direction (e.g. mass concentrated near 1 indicates the model’s upper quantile is too low).
+
+Definition 3 (Conformity Score). For split conformal prediction, we use the signed distance of
+the realized outcome from the nearest violated interval bound as the conformity score:
+
+                                st,h = max{Lt,h − yt,h , yt,h − Ut,h }.
+
+st,h ≤ 0 indicates the interval covered the outcome; st,h > 0 indicates a miss, with the magnitude
+equal to the size of the miss.
+
+    Split conformal prediction corrects a base interval by widening (or, in principle, shrinking) it
+by a margin qb computed as an empirical quantile of conformity scores on a held-out calibration
+set, so that the corrected interval is
+
+                                        [Lt,h − qb, Ut,h + qb].
+
+Adaptive conformal inference (ACI) [6] instead updates a running miscoverage target αt over
+time based on whether the most recent interval covered its outcome, removing the reliance on
+the exchangeability assumption that split conformal prediction requires.
+
+
+3    Proposed Pipeline
+We propose a regime-conditional calibration audit with pooled conformal correction, summarized
+in Algorithm 1 – regime-conditional describing the diagnostic stage and pooled describing the
+correction stage, a distinction we return to below. The pipeline (i) computes baseline coverage
+and PIT diagnostics across horizons, (ii) stratifies these diagnostics by a volatility regime label
+to test for regime-conditional structure, (iii) validates any detected regime effect via bootstrap
+resampling, and (iv) applies and compares fixed and adaptive conformal correction. We use
+regime-conditional to describe the diagnostic stages (ii)–(iii), which do stratify by regime, and
+reserve pooled for the correction stage (iv), which does not; the scope note below makes this
+distinction explicit.
+    The regime label rt , the bootstrap validation step, and the choice between fixed and adaptive
+correction are the specific additions this pipeline makes on top of standard (non-regime-aware)
+conformal calibration audits.
+
+Scope of the correction stage. We emphasize that steps 8–9 of Algorithm 1 are pooled across
+regimes: a single qb (fixed) or a single αt trajectory (adaptive) is fit on the full calibration/test
+set, not separately per regime. The regime label is used diagnostically throughout Section
+
+
+
+                                                  5
+5 to characterize where miscalibration occurs, but the correction applied is not itself regime-
+specific. A fully regime-conditional correction – fitting separate conformal margins for low- and
+high-volatility periods – is a natural extension we leave to future work (Section 7).
+
+         Table 1: Regime-Conditional Calibration Audit with Pooled Conformal Correction
+
+    Step       Procedure
+    1          Generate rolling-window quantile forecasts {Lt,h , Ut,h } for h = 1, . . . , H using W
+               days of history at each origin t.
+    2          Compute realized outcomes yt,h and conformity scores st,h .
+    3          Baseline diagnostics: compute Cov   d h and quantile-interpolated PIT proxy his-
+               tograms for each h.
+    4          Compute rolling k-day volatility σt ; assign regime label rt ∈ {low, high} via
+               median split on σt .
+    5          Regime-conditional diagnostics: compute Cov     d h | rt = low and Cov
+                                                                                   d h | rt = high
+               for each h.
+    6          Validation: bootstrap resample the coverage difference ∆(h) = Cov d h | low−Cov  dh |
+               high to obtain confidence intervals; flag h where the interval excludes zero.
+    7          Split windows into calibration set C and test set S (time-ordered).
+    8          Fixed correction: compute qb as the (1 − α)-quantile of {st,h : t ∈ C}; apply
+               corrected interval [Lt,h − qb, Ut,h + qb] to S.
+    9          Adaptive correction: initialize α0 = α; for t ∈ S in time order, form the interval
+               at level 1 − αt , observe errt = 1{yt ∈ / interval}, update αt+1 = αt + γ(α − errt ).
+    10         Report and compare coverage and interval width for baseline, fixed-corrected,
+               and adaptively-corrected intervals on S.
+
+
+4        Correctness and Validation
+This section states the theoretical guarantees underlying the two correction methods used in the
+pipeline, and describes how we empirically validate the regime-conditional effect that motivates
+using them. This is also why the guarantees below are stated as distribution-free rather than
+posterior-based: unlike the Bayesian alternatives discussed in Section 1.1, they require no
+assumption that Chronos-2’s internal quantile head is a correctly specified probabilistic model.
+
+4.1      Coverage Guarantee for Split Conformal Prediction
+Theorem 1 (Marginal coverage, split conformal prediction; Angelopoulos and Bates, 2021). Let
+(X1 , Y1 ), . . . , (Xn , Yn ), (Xn+1 , Yn+1 ) be exchangeable, and let qb be the ⌈(n+1)(1−α)⌉/n empirical
+quantile of the calibration-set conformity scores s1 , . . . , sn . Define the corrected prediction set
+
+                                  C(Xn+1 ) = {y : s(Xn+1 , y) ≤ qb}.
+
+Then
+                                    P (Yn+1 ∈ C(Xn+1 )) ≥ 1 − α.
+
+Proof sketch. Exchangeability implies that the rank of sn+1 among {s1 , . . . , sn+1 } is uniformly
+distributed over {1, . . . , n + 1}. Choosing qb as the ⌈(n + 1)(1 − α)⌉-th smallest of s1 , . . . , sn
+therefore guarantees sn+1 ≤ qb with probability at least 1 − α, which is exactly the event
+Yn+1 ∈ C(Xn+1 ). A full proof is given in [2].
+    The guarantee is marginal (averaged over the randomness in the calibration and test split)
+and distribution-free: it requires no assumption on the shape of the forecast error distribution,
+
+                                                    6
+which matters for financial returns that are typically heavy-tailed and not well described by
+a Gaussian error model. Its cost is the exchangeability assumption, which is questionable for
+financial time series whose statistical behavior can shift over the calibration and test period –
+motivating the adaptive correction below.
+
+A note on exchangeability in this setting. Beyond general non-stationarity, our rolling-
+window construction introduces a specific, structural violation of exchangeability: consecutive
+windows share up to W − 1 of their W days of history, and windows within H days of each other
+share part of their realized outcome horizon as well. Calibration-set and test-set conformity
+scores are therefore not independent draws even if the underlying process were stationary. We
+do not attempt to correct for this directly in the fixed-conformal stage; instead, the theorem’s
+guarantee should be read as approximate rather than exact in our setting, and this is a second,
+independent reason (beyond distributional non-stationarity) to prefer the adaptive correction of
+Theorem 2, which makes no exchangeability assumption at all.
+
+4.2   Long-Run Coverage Guarantee for Adaptive Conformal Inference
+Theorem 2 (Long-run coverage, ACI; Gibbs and Candès, 2021). Let errt = 1{Yt ∈  / Ct } where
+Ct is the prediction interval formed at level 1 − αt , and let αt be updated as
+
+                                     αt+1 = αt + γ(α − errt )
+
+for step size γ > 0. Under the boundedness and stability conditions on {αt } given in [6]
+(in particular, that αt ’s excursions outside [0, 1] remain controlled), and without requiring
+exchangeability of (Xt , Yt ), the long-run empirical miscoverage frequency satisfies
+                                       T
+                                   1X
+                               lim    errt = α              almost surely.
+                              T →∞ T
+                                      t=1
+
+
+Proof sketch. The update rule is a stochastic approximation scheme: telescoping the update
+over t = 1, . . . , T gives
+                                             XT
+                             αT +1 − α1 = γ     (α − errt ).
+                                                      t=1
+
+Under the boundedness conditions above, the left-hand side is O(1), forcing
+                                             T
+                                           1X
+                                              errt → α.
+                                           T
+                                            t=1
+
+A full proof, including the precise conditions on αt ’s excursions, is given in [6]; we state the
+result here at the level of the conditions given there rather than re-deriving them.
+    Unlike the previous theorem, this is an asymptotic, sample-path guarantee rather than
+a finite-sample probabilistic one, but it holds under distribution shift, which is the relevant
+robustness property for our setting where the exchangeability assumption behind split conformal
+prediction is doubtful.
+
+4.3   Empirical Validation of the Regime Effect
+The two theorems above justify the correction stage of the pipeline, given that a coverage gap
+exists. Whether the specific regime-conditional structure of that gap (Section 5.3) is a genuine
+effect rather than sampling noise is an empirical question, which we validate as follows: for each
+
+
+
+                                                  7
+index and each horizon of interest, we bootstrap resample (10,000 resamples, with replacement,
+at the window level) the coverage difference
+
+                                       d h | low − Cov
+                                ∆(h) = Cov         d h | high
+
+and report the resulting 95% confidence interval. If the interval excludes zero, we take that as
+evidence the regime effect isn’t just sampling noise. If it includes zero, that doesn’t mean there’s
+no effect — with these sample sizes, it just means we can’t tell either way, so we report it as
+inconclusive (Section 5).
+
+
+5     Experiments and Discussion
+5.1   Data and Experimental Setup
+We evaluate Chronos-2 on daily closing prices of the Sensex and Nifty indices (2010–2026).
+Forecasts are generated using a rolling-window scheme: each window uses 512 days of history to
+produce a 30-day-ahead quantile forecast, with a new window originating every 10 trading days
+(stride = 10), yielding                               
+                                             N −W −H
+                                  Neval =                +1
+                                               stride
+evaluation windows – 352 for Sensex and 403 for Nifty, given each index’s respective total sample
+length N , window length W = 512, and horizon H = 30.
+    These values were chosen to balance competing constraints rather than tuned for best
+performance. A window length of W = 512 days (roughly two trading years) gives Chronos-2
+enough historical context to condition on recent regime behavior while remaining within a range
+where in-context forecasting performance for this model class is well established; shorter windows
+risk starving the model of context, while substantially longer windows reduce the number of
+independent evaluation windows available at fixed sample length. A horizon of H = 30 days
+was chosen to span both the short-horizon regime (days 1–2, where Table 2 shows near-nominal
+coverage) and the long-horizon regime (days 20–30, where the regime reversal is strongest),
+making it long enough to observe the full reversal pattern documented in Section 5.3 without
+extending so far that realized volatility over the horizon becomes dominated by regime shifts
+unrelated to the origin-date label. A stride of 10 trading days was selected to keep consecutive
+windows overlapping (for statistical power, given the limited sample length of daily index data
+since 2010) while still producing a meaningfully sized evaluation set (352 and 403 windows); a
+stride of 1 would maximize window count but exacerbate the exchangeability violation discussed
+in Section 4.1, since near-adjacent windows would share nearly all of their history.
+    To study regime dependence, we use a pre-specified, simple diagnostic regime definition: a
+20-trading-day rolling standard deviation of returns for each index, classifying each trading day
+as low-volatility or high-volatility via a median split.
+    A 20-day window was chosen as a standard proxy for realized monthly volatility in equity
+markets — short enough to be responsive to genuine regime shifts within the 30-day forecast
+horizon, but long enough to smooth out single-day return noise that would make the regime
+label itself unstable. We did not tune this window length against alternatives (e.g., 10 or 60
+days), since doing so risked selecting the definition that maximized the observed regime effect;
+Section 7 discusses richer, untuned alternatives as future work. We do not claim this is the
+uniquely correct or optimal regime definition, and Section 7 discusses richer regime definitions
+as future work. This gives 197 low-vol / 155 high-vol windows for Sensex and 223 low-vol / 180
+high-vol windows for Nifty.
+
+
+
+
+                                                 8
+Figure 1: Sensex price series colored by volatility regime (low-vol vs. high-vol), derived from a
+20-day rolling standard deviation of returns with a median split.
+
+
+5.2   Baseline Calibration
+
+Table 2: Chronos-2 coverage on Sensex across forecast horizons. Coverage is accurate one day
+ahead but drops sharply and plateaus around 74% rather than degrading gradually.
+
+                      Days ahead     Claimed coverage     Empirical coverage
+                           1                80%                  80.7%
+                           2                80%                  73.6%
+                           16               80%                  74.1%
+                           30               80%                  74.4%
+
+The interval is accurate at the one-day horizon but drops to roughly 74% coverage from day 2
+onward and remains approximately flat, rather than degrading smoothly with horizon, indicating
+overconfidence at essentially every horizon beyond the first day.
+
+5.3   Regime-Conditional Calibration
+Applying the bootstrap validation procedure of Section 4: the 95% confidence interval on ∆(h)
+is [−1.1, 15.1] points for Sensex at day 1 and [−18.9, −0.8] at day 30; for Nifty, [3.6, 18.9] at day
+1 and [−16.9, 0.1] at day 30. The day-30 reversal is statistically significant for Sensex and the
+day-1 gap is statistically significant for Nifty, with the remaining two estimates borderline but
+directionally consistent.
+
+Mechanism. High-volatility periods produce systematically wider model-generated intervals:
+Sensex day-30 average interval width is 4923.6 points in low-volatility windows versus 5673.4 in
+high-volatility windows (a similar pattern holds for Nifty). Because coverage depends jointly
+on interval width and outcome variance, the extra width Chronos-2 already allocates during
+high-volatility periods appears to pay off disproportionately at longer horizons, where realized
+variance is largest.
+    As a robustness check against the price-level growth noted in Section 5.4, we repeat this
+comparison using interval width as a percentage of the forecast-origin price rather than absolute
+points. The regime gap survives – and is in fact substantially larger in relative terms: at day
+
+
+                                                  9
+30, Sensex low-vol windows show 10.7% average width versus 15.3% for high-vol windows (a
++43.7% relative increase, compared to +15.2% in raw points), with a closely matching pattern
+on Nifty (10.9% vs. 15.8%, +45.3%). This indicates the price-level growth over 2010–2026 was,
+if anything, understating the volatility-conditional widening effect in the original point-based
+comparison, rather than manufacturing it.
+
+
+
+
+                   (a) Day 1                                           (b) Day 30
+
+Figure 2: Quantile-interpolated PIT proxy histograms at the shortest and longest forecast
+horizons.
+
+   A well-calibrated model produces a uniform histogram; the day-30 histogram shows the
+deviation from uniformity underlying the coverage drop in Table 2.
+
+Table 3: Regime-conditional coverage at the shortest and longest horizons, both indices. The
+direction of the regime advantage reverses between day 1 and day 30.
+
+                    Index      Horizon   Low-vol coverage     High-vol coverage
+                    Sensex     Day 1     83.8% (n = 197)      76.8% (n = 155)
+                    Sensex     Day 30    70.1% (n = 197)      80.0% (n = 155)
+                    Nifty      Day 1     85.7% (n = 223)      74.4% (n = 180)
+                    Nifty      Day 30    71.7% (n = 223)      80.0% (n = 180)
+
+
+Horizon-wise evolution of the regime gap. Examining the coverage gap at every horizon
+step from day 1 to day 30 shows three regions: days 1–2 show a clear low-volatility advantage;
+days 3–19 show an oscillating, unstable gap near zero; and days 20–30 show a consistent
+and strengthening high-volatility advantage. The first sign change in the raw coverage gap
+occurs around day 2 for Sensex and day 3 for Nifty; however, the gap continues to oscillate
+substantially at intermediate horizons before the persistent high-volatility advantage emerges at
+longer horizons, so this first sign change should not be read as marking a completed reversal.
+    Each forecast window is assigned the volatility regime observed at its forecast origin date;
+realized volatility within the subsequent 30-day forecast horizon is not used for this classification,
+so there is no look-ahead leakage in the regime label.
+    The horizon-wise coverage-gap curves for Sensex and Nifty show a moderate positive Pearson
+correlation (r = 0.515); with only 30 horizon points and both curves themselves estimated
+quantities, we treat this as descriptive evidence of a shared pattern between the two indices
+rather than as a formal test of cross-index dependence.
+
+
+
+
+                                                 10
+Figure 3: Smoothed (3-day rolling average) coverage gap, low-volatility minus high-volatility,
+across the full 1–30 day forecast horizon, for Sensex and Nifty.
+
+
+5.4   Baseline Comparison: SARIMAX
+The regime-conditional reversal documented above raises a natural question: is this pattern
+a property of Chronos-2 specifically, or would any reasonable forecasting model exhibit it on
+Sensex? To answer this, we benchmark against a classical SARIMAX(2, 1, 2) × (2, 0, 2, 5) model
+with USD/INR as an exogenous regressor. The order was selected by grid search over (p, q)
+pairs on the training portion of the series, minimizing AIC (BIC was additionally reported as a
+diagnostic but was not the selection criterion), rather than by manual choice, so as not to bias
+the comparison. We fit the model on the same Sensex series, using the identical rolling-window
+construction as Chronos-2 (W = 512, H = 30, stride = 10, giving a directly comparable
+evaluation set), refitting every 15 windows (updating state via Kalman-filter state augmentation
+between refits) and extracting 80% prediction intervals from its forecast confidence intervals at
+each horizon.
+     Refitting every 15 windows (as opposed to refitting at every window, or not refitting at all
+after the initial fit) was chosen as a middle ground: refitting at every window would let the
+SARIMAX order itself be re-selected too frequently relative to the 512-day window overlap,
+risking instability in the reported comparison, while never refitting would let the model’s Kalman-
+filter state grow stale relative to Chronos-2, which implicitly reconditions on new context at every
+window. A 15-window refit cadence updates the model roughly as often as the evaluation stride
+introduces genuinely new data, keeping the comparison to Chronos-2 fair without introducing
+extra researcher degrees of freedom from re-tuning (p, q) at every refit.
+     For each forecast origin, future USD/INR values over the forecast horizon are unknown at
+forecast time; we assume the exogenous variable remains constant at its most recently observed
+value for the duration of the forecast, a standard simplifying assumption for exogenous-variable
+handling in out-of-sample evaluation.
+
+Baseline coverage.      SARIMAX is more overconfident than Chronos-2 at every horizon we
+compare:
+
+
+                                                11
+Table 4: Empirical coverage against the nominal 80% target, Chronos-2 vs. SARIMAX, Sensex.
+
+                    Days ahead    Chronos-2 coverage     SARIMAX coverage
+                        1                80.7%                  68.2%
+                        16               74.1%                  69.0%
+                        30               74.4%                  63.6%
+
+    SARIMAX is more overconfident than Chronos-2 at every horizon compared.
+
+No regime reversal under SARIMAX. Unlike Chronos-2, SARIMAX shows no crossover:
+low-volatility coverage exceeds high-volatility coverage at every one of the 30 horizons, with no
+reversal at any point – a fully consistent directional pattern across the entire forecast horizon.
+However, the gap is not statistically significant at either endpoint under bootstrap resampling:
+at day 1, the point estimate is 7.7 points (95% CI [−2.1, 17.6]), and at day 30, 5.3 points (95%
+CI [−4.8, 15.4]), both intervals including zero. We therefore report the consistent low-vol-over-
+high-vol pattern as descriptive evidence of a persistent directional pattern rather than a formally
+significance-tested one; we do not treat the fact that the direction never reverses across all 30
+horizons as an additional formal test, since the 30 horizon-wise estimates are not independent
+and a proper multiple-comparisons or dependence-aware treatment would be needed to make
+that a rigorous claim.
+
+Mechanism: differing magnitude of width response to volatility. As with the Chronos-2
+result in Section 5.3, we repeat this width comparison using interval width as a percentage of the
+forecast-origin price, since SARIMAX’s confidence intervals are likewise measured in absolute
+price units over a period of substantial index-level growth. In absolute points, SARIMAX’s
+day-30 interval appears narrower in high-volatility periods (3703.0 high-vol vs. 4015.1 low-vol, a
+−7.8% change), which we initially read as evidence SARIMAX responds to volatility regime
+in the opposite direction from Chronos-2. In percentage-of-price terms, however, this reverses:
+SARIMAX’s day-30 interval is in fact wider in high-volatility periods (10.73% high-vol vs. 9.36%
+low-vol, a +14.6% relative increase) — the same direction as Chronos-2, just of substantially
+smaller magnitude than Chronos-2’s own price-level-normalized response at the same horizon
+(+43.7%, Section 5.3). This indicates the original point-based comparison was itself affected
+by price-level growth, and we revise our interpretation accordingly: both models widen their
+intervals in high-volatility periods once price level is controlled for, but Chronos-2 does so
+far more aggressively. This magnitude difference offers a cleaner explanation for the coverage
+results than an opposite-direction account: SARIMAX’s modest +14.6% relative widening is
+insufficient to close the day-30 coverage gap between regimes, while Chronos-2’s much larger
++43.7% widening is enough to flip which regime achieves better coverage. We haven’t formally
+tested this as a causal mechanism — the width difference lines up with the coverage reversal,
+but correlation here isn’t proof of causation.
+     Why might the two models respond so differently? A plausible explanation lies in
+what each model’s interval width is actually a function of. SARIMAX’s confidence intervals
+derive analytically from the fitted model’s residual variance and the ARIMA error-propagation
+formula, which is estimated once (and updated only every 15 refits) from a stationary noise
+assumption; it has no mechanism to directly reweight its width toward the specific volatility
+conditions present at a given forecast origin beyond what is captured by the exogenous USD/INR
+term and the periodic refit. Chronos-2, by contrast, is a foundation model that conditions its
+output at inference time on the full 512-day input window it is given — meaning a high-volatility
+recent history is directly visible to the model as context, not just summarized through a single
+fitted variance parameter. If the model has learned, from its pretraining corpus, an association
+
+
+                                                 12
+between recent input volatility and appropriate output uncertainty, this would produce exactly
+the pattern observed: wider intervals when the immediate context is turbulent, without requiring
+an explicit regime label or refit. We haven’t tested this directly. A cleaner test would involve
+shortening Chronos-2’s context window to see if the width-regime link breaks down, or tracing the
+effect through its attention mechanism — both left for future work. We therefore present this as
+a plausible mechanism motivated by the architectural contrast between an in-context-conditioned
+foundation model and a periodically-refit classical model with a fixed residual-variance structure,
+rather than as a mechanism we have causally verified.
+    This comparison indicates that the regime-conditional reversal documented in Section 5.3 is
+not observed for our SARIMAX specification, rather than being a generic property of forecasting
+Sensex; SARIMAX is instead more uniformly (and more severely) overconfident. We note two
+remaining scope limitations of this comparison, after resolving a third: we initially noted that
+absolute price-unit interval widths over a period (2010–2026) of substantial Sensex price-level
+growth could confound the volatility-regime effect; we tested this directly by repeating the width
+comparison as a percentage of forecast-origin price. This confirmed the Chronos-2 finding is robust
+to price-level normalization (Section 5.3), and additionally revealed that the SARIMAX width
+comparison had itself been affected by this confound: its apparent opposite-direction response
+to volatility regime reverses to the same direction as Chronos-2 once normalized, differing
+only in relative magnitude (Section 5.4); the endpoint-level regime gap, while directionally
+consistent across all 30 horizons, is not statistically significant at either endpoint under bootstrap
+resampling at our current sample size (Section 5.4); and the comparison is currently Sensex-only,
+with extension to Nifty left to future work (Section 7).
+
+5.5    Conformal Correction
+We apply the correction stage of Algorithm 1, focusing on the day-16 horizon (74.1% baseline
+coverage).
+
+Fixed correction. Using a time-based calibration/test split (first 211 windows calibration,
+remaining 141 test) and qb = 117.6, coverage improves from 75.2% to 78.0%, at the cost of
+a 4.6% increase in average interval width (5152.0 to 5387.2). As noted in Section 4.1, the
+standard finite-sample split-conformal guarantee does not strictly apply to our overlapping
+rolling-window evaluation scheme; we therefore interpret this result empirically rather than as a
+formally guaranteed coverage level.
+
+Adaptive correction. Fixed correction did not fully close the gap to 80%, consistent with a
+violation of the exchangeability assumption the fixed-correction guarantee relies on. Adaptive
+conformal inference (step size γ = 0.01, chosen for slow, stable adaptation; αt clipped to [0.01, 0.5])
+achieves 78.7% coverage with an average interval width of 5630.1, a modest improvement at a
+correspondingly larger width. Our implementation uses this clipped version of the ACI update
+rather than the unclipped recursion in Theorem 2, so the theorem’s guarantee does not apply
+verbatim to our finite-sample implementation; we interpret it as theoretical motivation for the
+adaptive approach rather than as a formal guarantee for this specific empirical procedure. 141
+test windows is not a large sample, so we treat this as a case for using adaptive correction, rather
+than as proof it hits exactly 80% coverage here.
+
+
+
+
+                                                  13
+                 (a) Coverage                                     (b) Interval width
+
+Figure 4: Coverage and average interval width for no correction, fixed conformal prediction, and
+adaptive conformal prediction.
+
+
+Regime shift recovery. We additionally test whether adaptive correction recovers coverage
+faster than fixed correction immediately following a volatility regime shift. Using a naive shift
+definition (any change in median-split regime label), we identify 26 shift points in the 141-window
+test set; both methods show identical coverage (80.0%) in the five windows following a shift,
+despite adaptive conformal’s modest overall advantage (78.7% vs. 78.0%). Restricting to clean
+regime transitions (a regime holding for at least 8 consecutive windows before counting a shift)
+leaves only 3 genuine transitions, at which both methods again show identical coverage (86.7%).
+With only 3 clean transitions to work with, this comparison can’t really tell us much — we’re not
+claiming the two methods perform equally, just that we don’t have enough data to say otherwise.
+
+
+6    Applications and Implications
+These results carry three implications for practitioners considering time series foundation models
+for financial forecasting. First, calibration should not be assessed as a single average number:
+our baseline results show accurate day-1 coverage masking a persistent overconfidence regime
+from day 2 onward, and our regime-conditional results show that even within a single horizon,
+calibration quality depends on the volatility regime and can move in different directions at
+different horizons. Second, correction methods carry real costs: both fixed and adaptive conformal
+prediction improve coverage, but only partially close the gap to nominal, and both do so by
+widening intervals, trading sharper predictions for more honest ones. Third, the SARIMAX
+comparison suggests that switching to a foundation model is not merely a convenience trade-off
+against calibration quality: Chronos-2 was both better calibrated on average and more adaptively
+responsive to volatility regime than the classical baseline, though still short of nominal coverage
+– so the choice practitioners face is not “well-calibrated classical model vs. poorly-calibrated
+foundation model” but rather “which imperfectly calibrated option requires less correction.”
+Practitioners deploying foundation-model uncertainty estimates for financial risk management
+– for example, in Value-at-Risk estimation or position sizing – should audit calibration jointly
+across horizon and regime rather than relying on an aggregate coverage statistic, and should
+budget for the width cost of any conformal correction applied.
+
+
+Reproducibility
+Sensex and Nifty daily closing prices (2010–2026) and the USD/INR exchange rate were used as
+the underlying data; all forecasts, coverage computations, regime labels, bootstrap resamples, and
+
+
+                                                14
+conformal corrections were computed from these series using the exact procedures described in
+Sections 3–5, including: rolling-window quantile forecasts from Chronos-2 (10th/90th percentile
+outputs, W = 512, H = 30, stride = 10); quantile-interpolated PIT proxy values (Section 2)
+rather than an exact CDF-based PIT; a 20-day rolling-volatility median split for regime labeling,
+applied at each window’s forecast origin date only; a bootstrap procedure with 10,000 resamples
+per reported confidence interval; an adaptive conformal inference step size of γ = 0.01 with αt
+clipped to [0.01, 0.5] (a clipped variant of the update rule in Theorem 2, discussed in Section
+5); and a SARIMAX(2, 1, 2) × (2, 0, 2, 5) baseline selected via AIC-minimizing grid search (with
+the identical W, H, stride = 10 construction as Chronos-2) and refit every 15 windows, with
+future exogenous (USD/INR) values held at their last observed level. Code and notebooks
+implementing this pipeline are available from the author on request and will accompany the
+camera-ready version.
+
+AI Disclosure Statement
+Generative AI tools (ChatGPT and Claude) were used solely to assist with LATEX formatting and
+typesetting during manuscript preparation; all research, analysis, and writing are the author’s
+own.
+
+
+7    Conclusion and Future Work
+Several directions for future work follow directly from the scope limitations noted above. Extend-
+ing the SARIMAX baseline comparison to Nifty, and to other classical or deep learning baselines
+(e.g., GARCH-family volatility models, which are purpose-built for the regime-clustering behavior
+we study here), would clarify whether the reversal’s absence under SARIMAX generalizes across
+classical model families or is specific to our particular specification. Fitting a fully regime-
+conditional conformal correction — rather than the pooled correction used here — matters
+practically because a trader or risk manager sizing positions differently across volatility regimes
+would want a correction whose width also adapts by regime, rather than a single pooled margin
+that may over-correct in one regime to compensate for under-correction in the other. Extending
+the regime definition beyond a simple 20-day volatility median split (for instance, using a hidden
+Markov model or a continuous volatility measure rather than a binary label) would test whether
+the reversal pattern is an artifact of the specific threshold chosen or a genuine feature of the
+underlying volatility dynamics. Evaluating over a longer sample period would directly address
+the limitation flagged in Section 5.5, where only 3 clean regime transitions were available to
+compare fixed versus adaptive correction’s recovery speed — a genuine test of this question
+requires enough transitions for the comparison to have statistical power. Finally, testing whether
+these findings generalize to other emerging-market indices or to other time series foundation
+models beyond Chronos-2 would establish whether the regime-conditional reversal is a property
+of this specific model and market pairing or a broader phenomenon worth expecting whenever a
+context-conditioned foundation model is applied to regime-shifting financial data.
+
+
+References
+ [1] Aich, A., Aich, A. B., and Jain, D. C. (2025). Temporal conformal prediction (TCP): A
+     distribution-free statistical and machine learning framework for adaptive risk forecasting.
+     arXiv preprint arXiv:2507.05470.
+
+ [2] Angelopoulos, A. N. and Bates, S. (2021). A gentle introduction to conformal prediction
+     and distribution-free uncertainty quantification. arXiv preprint arXiv:2107.07511.
+
+
+
+                                                15
+ [3] Ansari, A. F., Shchur, O., Küken, J., Auer, A., Han, B., Mercado, P., Rangapuram, S. S.,
+     Shen, H., Stella, L., Zhang, X., Goswami, M., Kapoor, S., Maddix, D. C., Guerron, P.,
+     Hu, T., Yin, J., Erickson, N., Desai, P. M., Wang, H., Rangwala, H., Karypis, G., Wang,
+     Y., and Bohlke-Schneider, M. (2025). Chronos-2: From univariate to universal forecasting.
+     arXiv preprint arXiv:2510.15821.
+
+ [4] Das, S. R., Goyal, T., and Yadav, M. (2026). Multivariate financial forecasting using the
+     Chronos time series foundation models. arXiv preprint arXiv:2605.21504.
+
+ [5] Gal, Y. and Ghahramani, Z. (2016). Dropout as a Bayesian approximation: Representing
+     model uncertainty in deep learning. International Conference on Machine Learning.
+
+ [6] Gibbs, I. and Candès, E. (2021). Adaptive conformal inference under distribution shift.
+     Advances in Neural Information Processing Systems, 34.
+
+ [7] Heurich, M., Granz, M., and Landgraf, T. (2026). RareCP: Regime-aware retrieval for
+     efficient conformal prediction. arXiv preprint arXiv:2605.08857.
+
+ [8] Lakshminarayanan, B., Pritzel, A., and Blundell, C. (2017). Simple and scalable predictive
+     uncertainty estimation using deep ensembles. Advances in Neural Information Processing
+     Systems, 30.
+
+ [9] Schmitt, M. (2026). Taming tail risk in financial markets: Conformal risk control for
+     nonstationary portfolio VaR. arXiv preprint arXiv:2602.03903.
+
+[10] Wang, Y., Shi, H., Han, L., Metaxas, D., and Wang, H. (2025). Blob: Bayesian low-rank
+     adaptation by backpropagation for large language models. Advances in Neural Information
+     Processing Systems, 37, 67758–67794.
+
+[11] Yang, A. X., Robeyns, M., Wang, X., and Aitchison, L. (2024). Bayesian low-rank adaptation
+     for large language models. International Conference on Learning Representations.
+
+
+
+
+                                              16
+
