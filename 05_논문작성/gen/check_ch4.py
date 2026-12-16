@@ -15,7 +15,9 @@ def check(name, text):
     ok &= hit
     print(("OK  " if hit else "MISS"), name, "->", text)
 
-f = lambda x: f"{x:+.1f}".replace("-", "−")
+from decimal import Decimal, ROUND_HALF_UP
+RH = lambda v: float(Decimal(str(round(v, 10))).quantize(Decimal("0.1"), ROUND_HALF_UP))
+f = lambda x: f"{RH(x):+.1f}".replace("-", "−")
 s = pd.read_csv(T / "T1_synth_scenarios.csv"); s["e"] = (s["cov"] - 0.8) * 100
 o = s[s.model == "oracle"]
 check("오라클 범위", f"{f(o.e.min())}~{f(o.e.max())}%p")
@@ -36,11 +38,11 @@ tr = r[(r.model == "timesfm25") & (r.L == 252) & (r.input == "return")].e.iloc[0
 check("실제 TimesFM 252 수익률", f"TimesFM은 {f(tr)}%p")
 b = pd.read_csv(T / "T6c_real_coverage_by_stock.csv"); b = b[b.model.isin(TSFM)]
 x = (b.iloc[:, 3:] - 0.8) * 100; rg = x.max(axis=1) - x.min(axis=1)
-check("종목 사이 범위", f"{rg.min():.1f}~{rg.max():.1f}%p")
+check("종목 사이 범위", f"{RH(rg.min()):.1f}~{RH(rg.max()):.1f}%p")
 h = pd.read_csv(T / "T7_H6_real.csv"); h["i"] = h.impr_vs_rw * 100
 for _, row in h.iterrows():
     check(f"표 4-1 {row.model} {row.input} {row.L}", f"| {f(row.i)} |".replace("+0.0", "0.0") if abs(row.i) >= 0.05 else "")
 check("RW 우위 수", f"{(h.판정.str.contains('RW')).sum()}개에서")
 worse = h[~((h.L == 252) & (h.input == "return"))].i
-check("21일·가격 손실 범위", f"{-worse.max():.1f}~{-worse.min():.1f}%")
+check("21일·가격 손실 범위", f"{RH(-worse.max()):.1f}~{RH(-worse.min()):.1f}%")
 print("전체 일치" if ok else "불일치 있음"); sys.exit(0 if ok else 1)
