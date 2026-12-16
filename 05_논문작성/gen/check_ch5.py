@@ -42,7 +42,7 @@ if len(sys.argv) > 1:
     q["c"] = ((q.r >= q.q1) & (q.r <= q.q9)).astype(float); q["pv"] = q.groupby(["scenario", "s"]).r.transform(lambda v: v.shift(1).rolling(20).std())
     a = q[q.day > 20].copy(); a["k"] = a.groupby("scenario").pv.transform(lambda v: pd.qcut(v, 5, labels=False)+1)
     g = a.groupby(["scenario", "k"]).c.mean().unstack()*100; g = g[1]-g[5]
-    check("오라클 직전 20일 L1", f"오라클 모형은 {sg(g['L1'])}%p"); check("오라클 직전 20일 범위", f"{sg(g.min())}~{sg(g.max())}%p")
+    check("오라클 직전 20일 L1", f"오라클 모형은 {sg(g['L1'])}%p"); print("    오라클 직전 20일 범위(본문에서 뺌)", sg(g.min()), sg(g.max()))
     l = a[a.scenario == "L1"].copy(); l["b"] = (l.day-21)//20; l["rv"] = l.groupby(["s", "b"]).r.transform("std"); l["k"] = pd.qcut(l.rv, 5, labels=False)+1
     gg = l.groupby("k").c.mean()*100; check("오라클 같은 기간 L1", f"{RH(gg[1]-gg[5]):.1f}%p로")
 else:
