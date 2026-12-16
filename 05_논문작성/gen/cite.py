@@ -29,6 +29,7 @@ REFS = {
  "gneiting2007": "T. Gneiting, F. Balabdaoui, and A. E. Raftery, \"Probabilistic forecasts, calibration and sharpness,\" Journal of the Royal Statistical Society: Series B, vol. 69, no. 2, pp. 243–268, 2007.",
  "gneiting2007b": "T. Gneiting and A. E. Raftery, \"Strictly proper scoring rules, prediction, and estimation,\" Journal of the American Statistical Association, vol. 102, no. 477, pp. 359–378, 2007.",
  "sesia2020": "M. Sesia and E. J. Candès, \"A comparison of some conformal quantile regression methods,\" Stat, vol. 9, no. 1, e261, 2020.",
+ "almashumah2026": "F. Al-Mashumah and Y. Dani, \"Conformal prediction intervals for daily equity returns under volatility regimes,\" Jurnal Buana Informatika, vol. 17, no. 2, pp. 127–146, 2026.",
  "koenker1978":"R. Koenker and G. Bassett, \"Regression quantiles,\" Econometrica, vol. 46, no. 1, pp. 33–50, 1978.",
  "adler2026": "C. Adler, Y. Chang, S. Abdi, F. Draxler, and P. Smyth, \"Beyond accuracy: Are time series foundation models well-calibrated?,\" in Proc. Int. Conf. Learning Representations (ICLR), 2026. arXiv:2510.16060.",
  "decker2026": "T. Decker and V. Tresp, \"Evaluating uncertainty calibration in probabilistic time series foundation models,\" in Advances in Neural Information Processing Systems, 2026. arXiv:2611.03592.",
