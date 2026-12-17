@@ -29,12 +29,12 @@ check("L1-실제 평균", f"평균 {RH(j.d.mean()):.1f}%p였고"); check("상관
 d = pd.read_csv(V/"D_synth_true_regime.csv"); d = d[d.variant == "raw"]; t = d[d.model.isin(TS)]
 L3 = ["RF_L3", "RF_L4", "RF_L5", "RS_L3", "RS_L5"]; m = t[t.scenario.isin(L3)].groupby("scenario").gap_calm_turb.mean()
 check("L3 이상 평균 범위", f"평균 {RH(m.min()):.1f}~{RH(m.max()):.1f}%p"); sh = d.n_turb/(d.n_calm+d.n_turb)*100
-check("고변동 비중", f"{RH(sh.min()):.0f}~{RH(sh.max()):.0f}%뿐"); cm = t[t.scenario.isin(L3)].groupby("scenario").cov_calm.mean(); print("    저변동 들어간 비율 최솟값(80% 이상인지)", cm.min()); assert cm.min() >= 80
+check("고변동 비중", f"{RH(sh.min()):.0f}~{RH(sh.max()):.0f}%(데이터를"); cm = t[t.scenario.isin(L3)].groupby("scenario").cov_calm.mean(); print("    저변동 들어간 비율 최솟값(80% 이상인지)", cm.min()); assert cm.min() >= 80
 dd = [float(x[4]) for x in C.t54()]; check("TSFM−오라클 범위", f"{min(v for v, n in zip(dd, C.t54()) if n[0] in ('전환 빈도 L3', 'L4', '전환 크기 L3', '전환 크기 L5'))}~{max(dd)}%p")
 check("RF_L5 차이", f"차이가 {dd[3]}%p")
 e = pd.read_csv(V/"E_cluster_vol_quintile.csv"); e = e[e.variant == "raw"]; p = e.pivot_table(index=["model", "L", "input", "scenario"], columns="q", values="cov").reset_index(); p["g"] = p[1]-p[5]
 x = p[p.model.isin(TS)]; check("군집 TSFM", f"{sg(x.g.min())}%p에서 {sg(x.g.max())}%p까지"); o = p[p.model == "oracle"].g
-check("군집 오라클", f"{sg(o.iloc[(o.abs()).argmin()])}~{sg(o.iloc[(o.abs()).argmax()])}%p")
+check("군집 오라클", f"{sg(o.iloc[(o.abs()).argmin()])}~{sg(o.iloc[(o.abs()).argmax()])}%p"); m = x.groupby("scenario").g.mean(); check("군집 TSFM 평균", f"평균 {sg(m.max())}~{sg(m.min())}%p였지만"); import math; print("    군집 오라클 표준오차(1,200일)", round(math.sqrt(2*.16/1200)*100, 2)); assert len(e[(e.model == "oracle") & (e.q == 1)]) == 4
 h = pd.read_csv(V/"H_exante_regime.csv"); h = h[(h.v == "raw") & (h.scen == "L1")]; h = h[h.cond.str.split("__").str[0].isin(TS)]
 check("직전 20일 TSFM", f"평균 {sg(h.gap.mean())}%p의 차이")
 if len(sys.argv) > 1:

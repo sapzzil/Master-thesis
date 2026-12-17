@@ -22,14 +22,14 @@ o = s[(s.model == "oracle") & (s.variant == "cqrr_split")]; check("오라클 고
 c = st[st.variant == "cqrr_aci"]; R3 = lambda v: f"{__import__('decimal').Decimal(str(round(v, 10))).quantize(__import__('decimal').Decimal('0.001'), __import__('decimal').ROUND_HALF_UP)}"
 print("    IS 합성 범위·개수(본문에서 뺌):", R3(c.is_ratio.min()), R3(c.is_ratio.max()), (c.is_ratio > 1).sum())
 lo = c[c.is_ratio < 1]; print("    1보다 작은 경우:", lo.groupby(["model", "L", "input"]).size().to_dict())
-d = r[(r.variant == "cqrr_aci") & r.model.isin(TS)]; check("IS 실제", f"16개 조건 가운데 {(d.is_ratio > 1).sum()}개에서 보정 전보다 커졌고"); print("    오라클 IS 모두 1 초과:", (s[(s.model == "oracle") & (s.variant == "cqrr_aci")].is_ratio > 1).all())
+d = r[(r.variant == "cqrr_aci") & r.model.isin(TS)]; up = d[d.is_ratio > 1].is_ratio; check("IS 실제", f"16개 조건 가운데 {len(up)}개에서 보정 전보다 {RH((up.min()-1)*100):.1f}~{RH((up.max()-1)*100):.1f}% 커졌고"); print("    오라클 IS 모두 1 초과:", (s[(s.model == "oracle") & (s.variant == "cqrr_aci")].is_ratio > 1).all())
 w = st[st.variant == "cqrr_aci"]
 dd = pd.read_csv(V/"D_synth_true_regime.csv"); q = dd[(dd.variant == "cqrr_aci") & dd.model.isin(TS)]
 ht = q[q.scenario.isin(["RS_L3", "RS_L5", "RF_L4", "RF_L5"])].cov_turb; check("고변동 포함", f"{RH(ht.min()):.1f}~{RH(ht.max()):.1f}%에 그쳤다")
 t63 = {r[0]: r for r in C.t63()}; cl = [t63[f"군집 L{i}"] for i in range(2, 6)]
 f = lambda v: float(v.replace("−", "-"))
 print("    군집 TSFM 보정 후(본문에서 뺌, 표 6-3)", f"평균 {sg(max(f(r[2]) for r in cl))}~{sg(min(f(r[2]) for r in cl))}%p")
-check("군집 오라클 보정 전", f"보정 전에도 {sg(max(f(r[4]) for r in cl))}~{sg(min(f(r[4]) for r in cl))}%p로"); check("군집 오라클 보정 후", f"보정 후에는 {sg(max(f(r[5]) for r in cl))}~{sg(min(f(r[5]) for r in cl))}%p로")
+check("군집 오라클 보정 전", f"표본 변동으로 {sg(max(f(r[4]) for r in cl))}~{sg(min(f(r[4]) for r in cl))}%p였지만"); check("군집 오라클 보정 후", f"보정 후에는 {sg(max(f(r[5]) for r in cl))}~{sg(min(f(r[5]) for r in cl))}%p로")
 inc = [round(f(r[4])-f(r[5]), 1) for r in cl]; print("    증가폭(본문에서 뺌)", min(inc), max(inc))
 mc = pd.read_csv(V/"H_aci_mechanism_CL.csv"); print("    σ 배율(본문에서 뺌, 커졌다만)", R2(mc.sig_ratio_after_miss1.min()), R2(mc.sig_ratio_after_miss0.max())); assert mc.sig_ratio_after_miss1.min() > mc.sig_ratio_after_miss0.max()
 check("폭 배율 다음 날", f"벗어난 다음 날 {R2(mc.aci_mult_after_miss1.mean())}배, 그 밖의 날 {R2(mc.aci_mult_after_miss0.mean())}배")
