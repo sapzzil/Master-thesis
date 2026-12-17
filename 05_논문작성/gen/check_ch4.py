@@ -33,8 +33,8 @@ r = pd.read_csv(T / "T6_real_coverage_H5.csv"); r = r[(r.panel == "ALL") & r.mod
 r["e"] = (r["cov"] - 0.8) * 100
 check("실제 초과 수", f"16개 실험 조건 가운데 {(r.e.abs() > 2).sum()}개")
 pass  # 351차: 본문에서 뺌(그림 4-2)
-# check("실제 최소", f"{f(r.e.min()).lstrip('+')}%p")
-# check("실제 최대", f"{f(r.e.max())}%p")
+check("실제 최소", f"{f(r.e.min()).lstrip('+')}%p")
+check("실제 최대", f"{f(r.e.max())}%p")
 tr = r[(r.model == "timesfm25") & (r.L == 252) & (r.input == "return")].e.iloc[0]
 check("실제 TimesFM 252 수익률", f"로그수익률 입력에서도 {f(tr)}%p")
 b = pd.read_csv(T / "T6c_real_coverage_by_stock.csv"); b = b[b.model.isin(TSFM)]
