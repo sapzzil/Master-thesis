@@ -13,7 +13,8 @@ def check(name, text):
 md = lambda rows: "\n".join("| " + " | ".join(r) + " |" for r in rows)
 check("표 5-1", md(C.t51())); check("표 5-2", md(C.t52())); check("표 5-4", md(C.t54()))
 A = C.t53_55()
-for r in A["53"] + A["55"]: check("표 5-3/5-5 행", " | ".join(r) + " |")
+for r in A["55"]: check("표 5-5 행", " | ".join(r) + " |")
+check("표 5-3(분해)", md(C.t53_decomp()))
 t2 = pd.read_csv(T/"T2_H1_H3_levels.csv"); t2 = t2[(t2.comparison == "L5-L1") & t2.model.isin(TS)]
 c = t2[t2.axis == "CL"]; check("H2-1 지지 수", "두 조건에서만"); print("    CL 판정", c.판정.value_counts().to_dict())
 for _, r in c[c.판정 == "지지"].iterrows(): check("H2-1 지지 값", f"({sg(r.dcov*100)}%p)")

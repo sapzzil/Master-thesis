@@ -46,6 +46,23 @@ def t53_55():
     x = "timesfm25252price"
     return {"53": [anova(M), anova(M.drop(x)), anova(X), anova(X.drop(x))],
             "55": [anova(M), anova(d.pivot(index="k", columns="scenario", values="gap_calm_turb")), anova(p.pivot(index="k", columns="scenario", values="g"))]}
+
+def decomp(df, unit):
+    """실험 조건 몫을 모델·입력 길이·입력 형태·조합으로 나눔(4×2×2 균형). df 열: model,L,input,unit,e"""
+    g = df.e.mean(); tot = ((df.e - g) ** 2).sum(); out = []
+    for f in ["model", "L", "input"]:
+        out.append(((df.groupby(f).e.transform("mean") - g) ** 2).sum())
+    cond = ((df.groupby(["model", "L", "input"]).e.transform("mean") - g) ** 2).sum()
+    un = ((df.groupby(unit).e.transform("mean") - g) ** 2).sum()
+    vals = out + [cond - sum(out), cond, un, tot - cond - un]
+    return [f"{RH(v / tot * 100):.1f}" for v in vals]
+def t53_decomp():
+    s = pd.read_csv(T/"T1_synth_scenarios.csv"); s = s[s.model.isin(TS)].copy(); s["e"] = (s["cov"]-0.8)*100
+    b = pd.read_csv(T/"T6c_real_coverage_by_stock.csv"); b = b[b.model.isin(TS)]
+    r = b.melt(id_vars=["model", "L", "input"], var_name="stock", value_name="cov"); r["e"] = (r["cov"]-0.8)*100
+    x = lambda d: d[~((d.model == "timesfm25") & (d.L == 252) & (d.input == "price"))]
+    return [["합성 데이터"] + decomp(s, "scenario"), ["합성 데이터(TimesFM 가격 252일 제외)"] + decomp(x(s), "scenario"),
+            ["실제 주식"] + decomp(r, "stock"), ["실제 주식(TimesFM 가격 252일 제외)"] + decomp(x(r), "stock")]
 if __name__ == "__main__":
     md = lambda rows: "\n".join("| " + " | ".join(r) + " |" for r in rows)
     print(md(t51())); print(); print(md(t52())); print(); print(md(t54())); print(); print(t53_55())
