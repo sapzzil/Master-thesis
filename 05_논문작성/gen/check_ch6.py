@@ -37,10 +37,10 @@ g = pd.read_csv(V/"H_gamma_regime.csv"); go = g[g.forecaster == "oracle"].pivot(
 z = go.loc[0.0, ["CL_L3", "CL_L4", "CL_L5"]]; check("γ=0 L3 이상", f"L3 이상에서 {sg(z.max())}~{sg(z.min())}%p")
 print('    γ L2·L5(7.3에서 사용):', sg(go.loc[0.0, 'CL_L2']), sg(go.loc[0.1, 'CL_L2']), sg(go.CL_L5.max()), sg(go.CL_L5.min()))
 print("    L2~L4 γ>0이 γ=0보다 큼:", all((go.loc[gm, c] < go.loc[0.0, c]) for gm in [0.01, 0.02, 0.05, 0.1] for c in ["CL_L2", "CL_L3", "CL_L4"]))
-gt = g[g.forecaster != "oracle"].pivot(index="gamma", columns="scenario", values="gap_low_minus_high"); print("    Chronos-2 RS_L5(본문에서 뺌, 줄었다만)", RH(gt.loc[0.0, 'RS_L5']), RH(gt.loc[0.1, 'RS_L5'])); assert gt.loc[0.1, 'RS_L5'] < gt.loc[0.0, 'RS_L5']
+gt = g[g.forecaster != "oracle"].pivot(index="gamma", columns="scenario", values="gap_low_minus_high"); check("Chronos-2 RS_L5", f"{RH(gt.loc[0.0, 'RS_L5']):.1f}%p → {RH(gt.loc[0.1, 'RS_L5']):.1f}%p")
 t = pd.read_csv(V/"E_real_tails_test.csv")
 for v, nm in [("raw", "보정 전"), ("cqrr_aci", "보정 후")]:
     x = t[(t.variant == v) & t.model.isin(TS)]
-    check("하한·상한 보정 후", f"({RH(min(x.below.min(), x.above.min())):.1f}~{RH(max(x.below.max(), x.above.max())):.1f}%)") if v == "cqrr_aci" else None; print(f"    유의 {nm}:", int((x.p_diff_holm < 0.05).sum()), x[(x.p_diff_holm < 0.05)][["below", "above"]].round(1).values.tolist())
+    check("하한·상한 보정 후", f"각각 {RH(min(x.below.min(), x.above.min())):.1f}~{RH(max(x.below.max(), x.above.max())):.1f}%로") if v == "cqrr_aci" else None; print(f"    유의 {nm}:", int((x.p_diff_holm < 0.05).sum()), x[(x.p_diff_holm < 0.05)][["below", "above"]].round(1).values.tolist())
 c5 = pd.read_csv(V/"C_real_vs_baselines.csv"); c5 = c5[(c5.variant == "cqrr_aci") & (c5.ref == "rw")]; check("RW 대비", f"{RH(-c5.impr_pct.max()):.1f}~{RH(-c5.impr_pct.min()):.1f}% 컸다")
 print("전체 일치" if ok else "불일치 있음"); sys.exit(0 if ok else 1)
